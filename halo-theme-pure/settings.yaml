@@ -34,6 +34,13 @@ spec:
               value: serif
             - label: 圆润无衬线
               value: rounded
+            - label: 霞鹜文楷（LXGW WenKai）
+              value: wenkai
+        - $formkit: text
+          name: font_wenkai_url
+          label: 霞鹜文楷样式表地址
+          value: https://registry.npmmirror.com/lxgw-wenkai-webfont/1.7.0/files/style.css
+          help: 仅在正文字体选择「霞鹜文楷」时加载；可替换为 jsDelivr 或自托管地址。
         - $formkit: select
           name: content_width
           label: 内容宽度
@@ -60,8 +67,12 @@ spec:
           name: enable_animation
           label: 启用过渡动画
           value: true
+        - $formkit: switch
+          name: show_back_to_top
+          label: 显示返回顶部按钮
+          value: true
 
-    - group: hero
+    - group: home
       label: 首页
       formSchema:
         - $formkit: switch
@@ -96,19 +107,101 @@ spec:
           label: Hero 按钮链接
           value: /archives
           placeholder: /archives
+        - $formkit: switch
+          name: show_hitokoto
+          label: 显示一言（Hitokoto）
+          value: true
+          help: 从 v1.hitokoto.cn 获取随机句子；关闭后不发起外部请求。
+        - $formkit: radio
+          name: home_layout
+          label: 首页布局
+          value: auto
+          options:
+            - label: 自动
+              value: auto
+            - label: 个人主页 + Blog 分离
+              value: profile
+            - label: 经典布局（合并文章列表）
+              value: classic
+          help: 自动模式下，存在使用 Blog 模板的独立页面时使用分离布局。
+        - $formkit: text
+          name: blog_page_slug
+          label: Blog 独立页面 slug
+          value: blog
+          help: 用于检测和链接 Blog 页面；页面模板需选择「博客列表 / Blog」。
+        - $formkit: switch
+          name: show_home_about
+          label: 显示首页 About 区
+          value: true
+        - $formkit: text
+          name: home_about_title
+          label: About 标题
+          placeholder: 留空则使用「关于」
+        - $formkit: text
+          name: home_about_tagline
+          label: About 简介行
+          placeholder: 例如：Developer / Designer
         - $formkit: textarea
           name: home_about
-          label: 首页「关于」段落
+          label: About 正文
+          rows: 5
+          placeholder: 支持 Markdown，例如 **加粗**、[链接](https://example.com)
+          help: 空行分段；前端渲染 Markdown，无 JS 时显示原始文本。
+        - $formkit: text
+          name: home_about_more_text
+          label: About 更多链接文字
+          placeholder: 留空则使用「了解更多」
+        - $formkit: text
+          name: home_about_more_url
+          label: About 更多链接地址
+          placeholder: 例如：/about
+        - $formkit: switch
+          name: show_home_posts
+          label: 显示首页最新文章
+          value: true
+        - $formkit: number
+          name: home_posts_count
+          label: 最新文章数量
+          value: 9
+          min: 1
+          max: 20
+        - $formkit: text
+          name: home_posts_more_text
+          label: 更多文章按钮文字
+          placeholder: 留空则使用「更多文章」
+        - $formkit: text
+          name: home_posts_more_url
+          label: 更多文章链接
+          placeholder: 留空时优先使用 Blog 页面地址
+        - $formkit: switch
+          name: show_home_education
+          label: 显示教育经历
+          value: true
+        - $formkit: textarea
+          name: home_education
+          label: 教育经历
           rows: 4
-          placeholder: 留空则隐藏该段落
-          help: 显示在 Hero 与文章列表之间。
+          placeholder: |
+            学校 | 学历/专业 | 时间 | 链接（可选）
+            示例大学 | 计算机科学 | 2018 - 2022 | https://example.edu
+        - $formkit: switch
+          name: show_home_skills
+          label: 显示技能
+          value: true
+        - $formkit: textarea
+          name: home_skills
+          label: 技能
+          rows: 4
+          placeholder: |
+            分组 | 技能1, 技能2
+            Web | Vue.js, Nuxt.js, TypeScript
 
     - group: post
       label: 文章
       formSchema:
         - $formkit: switch
           name: show_cover
-          label: 在文章列表中显示封面
+          label: 在文章列表 / Blog 卡片中显示封面
           value: true
         - $formkit: switch
           name: show_toc
@@ -119,12 +212,20 @@ spec:
           label: 显示阅读进度条
           value: true
         - $formkit: switch
-          name: show_reading_time
-          label: 显示字数与阅读时长
+          name: show_updated_time
+          label: 显示文章更新时间
           value: true
         - $formkit: switch
           name: show_visit
-          label: 显示访问量
+          label: 显示阅读量
+          value: true
+        - $formkit: switch
+          name: show_word_count
+          label: 显示字数统计
+          value: true
+        - $formkit: switch
+          name: show_reading_time
+          label: 显示预计阅读时间
           value: true
         - $formkit: switch
           name: show_prev_next
@@ -134,7 +235,25 @@ spec:
           name: enable_comment
           label: 启用评论
           value: true
-          help: 需要安装评论插件（如 halo-plugin-comment）。
+          help: 需要安装评论插件（如 halo-plugin-comment）；单篇文章仍可单独关闭。
+
+    - group: blog
+      label: 博客
+      formSchema:
+        - $formkit: number
+          name: blog_page_size
+          label: 每页文章数
+          value: 6
+          min: 1
+          max: 24
+        - $formkit: switch
+          name: blog_show_excerpt
+          label: 显示文章摘要
+          value: true
+        - $formkit: switch
+          name: blog_show_tags
+          label: 显示文章标签
+          value: true
 
     - group: footer
       label: 页脚
@@ -167,14 +286,19 @@ spec:
           name: show_rss
           label: 显示 RSS 入口
           value: true
+        - $formkit: switch
+          name: show_powered_by
+          label: 显示「由 Halo & Pure」
+          value: true
 
     - group: advanced
       label: 高级
       formSchema:
         - $formkit: switch
           name: show_tag_sidebar
-          label: 首页显示标签侧栏
+          label: 显示标签侧栏
           value: true
+          help: 经典首页显示标签侧栏；分离布局下显示在 Blog 页。
         - $formkit: number
           name: search_size
           label: 本地搜索索引文章数

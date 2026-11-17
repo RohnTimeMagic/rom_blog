@@ -417,22 +417,30 @@
     }
 
     /* 字数与阅读时长 */
-    var reading = $("[data-reading-time]");
-    if (reading) {
+    var wordCount = $("[data-word-count]");
+    var readingTime = $("[data-reading-time]");
+    if (wordCount || readingTime) {
       var text = (content.textContent || "").replace(/\s+/g, "");
       var chars = text.length;
-      var minutes = Math.max(1, Math.ceil(chars / 400));
-      var wordsLabel = reading.getAttribute("data-words-label") || "words";
-      var minutesLabel =
-        reading.getAttribute("data-minutes-label") || "min read";
-      reading.textContent =
-        chars.toLocaleString() +
-        " " +
-        wordsLabel +
-        " · " +
-        minutes +
-        " " +
-        minutesLabel;
+
+      if (chars <= 0) {
+        [wordCount, readingTime].forEach(function (el) {
+          if (!el) return;
+          var item = el.closest(".meta-item");
+          if (item) item.hidden = true;
+        });
+      } else {
+        if (wordCount) {
+          var wordsLabel = wordCount.getAttribute("data-words-label") || "words";
+          wordCount.textContent = chars.toLocaleString() + " " + wordsLabel;
+        }
+        if (readingTime) {
+          var minutes = Math.max(1, Math.ceil(chars / 400));
+          var minutesLabel =
+            readingTime.getAttribute("data-minutes-label") || "min read";
+          readingTime.textContent = minutes + " " + minutesLabel;
+        }
+      }
     }
   }
 
@@ -524,4 +532,131 @@
     });
     pre.appendChild(button);
   });
+
+  /* 首页一言 ------------------------------------------------------------- */
+  var hitokoto = $("[data-hitokoto]");
+  if (hitokoto) {
+    var hitokotoText = $(".hero-hitokoto-text", hitokoto);
+    var hitokotoSource = $(".hero-hitokoto-source", hitokoto);
+    var hitokotoController = new AbortController();
+    var hitokotoTimer = window.setTimeout(function () {
+      hitokotoController.abort();
+    }, 5000);
+
+    fetch("https://v1.hitokoto.cn/?encode=json&charset=utf-8", {
+      signal: hitokotoController.signal
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Bad response");
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data || !data.hitokoto) throw new Error("Empty hitokoto");
+        if (hitokotoText) {
+          hitokotoText.textContent = "“" + data.hitokoto + "”";
+        }
+        if (hitokotoSource) {
+          hitokotoSource.textContent = data.from ? "—— " + data.from : "";
+        }
+        hitokoto.hidden = false;
+        hitokoto.classList.add("is-ready");
+      })
+      .catch(function () {
+        hitokoto.hidden = true;
+      })
+      .finally(function () {
+        window.clearTimeout(hitokotoTimer);
+      });
+  }
+
+  /* About 区 Markdown ---------------------------------------------------- */
+  var aboutBody = $("[data-home-about]");
+  if (aboutBody && window.marked && window.DOMPurify) {
+    var rawMarkdown = (aboutBody.textContent || "").trim();
+    if (rawMarkdown) {
+      try {
+        var parsedMarkdown = window.marked.parse(rawMarkdown, {
+          gfm: true,
+          breaks: true,
+          renderer: {
+            html: function () {
+              return "";
+            }
+          }
+        });
+        var cleanMarkdown = window.DOMPurify.sanitize(parsedMarkdown, {
+          ALLOWED_TAGS: [
+            "p","br","h2","h3","h4","h5","h6","strong","em","del","a","img",
+            "ul","ol","li","blockquote","code","pre","table","thead","tbody",
+            "tr","th","td","hr","input"
+          ],
+          ALLOWED_ATTR: [
+            "href","src","alt","title","type","checked","disabled","target","rel"
+          ]
+        });
+        aboutBody.innerHTML = cleanMarkdown;
+        aboutBody.classList.add("is-rendered");
+        $$("a", aboutBody).forEach(function (link) {
+          var href = link.getAttribute("href") || "";
+          if (
+            href.indexOf("http://") === 0 ||
+            href.indexOf("https://") === 0
+          ) {
+            link.setAttribute("target", "_blank");
+            link.setAttribute("rel", "noopener noreferrer");
+          }
+        });
+      } catch (e) {
+        /* 解析失败时保留原始文本 */
+      }
+    }
+  }
+
+  /* 返回顶部 ------------------------------------------------------------- */
+  var backToTop = $("[data-back-to-top]");
+  if (backToTop) {
+    var backToTopPercent = $("[data-back-to-top-percent]", backToTop);
+    var backToTopTicking = false;
+
+    var updateBackToTop = function () {
+      var scrollTop =
+        window.scrollY || document.documentElement.scrollTop || 0;
+      var maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+      var percent = Math.round(ratio * 100);
+
+      if (backToTopPercent) {
+        backToTopPercent.textContent = String(percent);
+      }
+      backToTop.classList.toggle(
+        "is-visible",
+        maxScroll > 0 && scrollTop > 400
+      );
+      backToTop.classList.toggle("is-ended", percent >= 100);
+    };
+
+    var onBackToTopScroll = function () {
+      if (backToTopTicking) return;
+      backToTopTicking = true;
+      window.requestAnimationFrame(function () {
+        updateBackToTop();
+        backToTopTicking = false;
+      });
+    };
+
+    updateBackToTop();
+    window.addEventListener("scroll", onBackToTopScroll, { passive: true });
+    window.addEventListener("resize", onBackToTopScroll);
+
+    backToTop.addEventListener("click", function () {
+      var reduceMotion =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth"
+      });
+    });
+  }
 })();

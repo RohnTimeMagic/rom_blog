@@ -1,27 +1,27 @@
 <nav
-  th:fragment="pager(result)"
+  th:fragment="pager(result, baseUrl)"
   class="pagination"
   th:if="${result != null and (result.hasPrevious() or result.hasNext())}"
 >
   <a
-    class="pagination-link"
+    class="pagination-link arrow-link"
     th:if="${result.hasPrevious()}"
-    th:href="@{${result.prevUrl}}"
+    th:href="@{${baseUrl}(page=${result.page - 1})}"
     rel="prev"
   >
-    <span aria-hidden="true">←</span>
+    <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
     <span th:text="#{common.prev}">上一页</span>
   </a>
 
   <span class="pagination-info" th:text="|${result.page} / ${result.totalPages}|"></span>
 
   <a
-    class="pagination-link"
+    class="pagination-link arrow-link"
     th:if="${result.hasNext()}"
-    th:href="@{${result.nextUrl}}"
+    th:href="@{${baseUrl}(page=${result.page + 1})}"
     rel="next"
   >
     <span th:text="#{common.next}">下一页</span>
-    <span aria-hidden="true">→</span>
+    <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
   </a>
 </nav>

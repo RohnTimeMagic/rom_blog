@@ -5,15 +5,21 @@ metadata:
 spec:
   displayName: Pure
   author:
-    name: rom_blog
-    website: https://github.com/cworld1/astro-theme-pure
+    name: RohnTimeMagic
+    website: https://github.com/RohnTimeMagic
   description: 由 Astro Theme Pure 的视觉语言适配而来的 Halo 2.x 主题。居中 Hero、卡片式文章列表、标签侧栏、按年份归档，支持浅色 / 深色模式、自定义强调色与瞬间页面。
-  homepage: https://github.com/cworld1/astro-theme-pure
-  issues: https://github.com/cworld1/astro-theme-pure/issues
+  homepage: https://github.com/RohnTimeMagic/rom_blog
+  repo: https://github.com/RohnTimeMagic/rom_blog
+  issues: https://github.com/RohnTimeMagic/rom_blog/issues
   settingName: halo-theme-pure-setting
   configMapName: halo-theme-pure-configmap
-  version: 1.1.0
+  version: 1.2.0
   requires: ">=2.20.0"
   license:
     - name: "Apache-2.0"
-      url: "https://github.com/cworld1/astro-theme-pure/blob/main/LICENSE"
+      url: "https://github.com/RohnTimeMagic/rom_blog/blob/main/halo-theme-pure/LICENSE"
+  customTemplates:
+    page:
+      - name: 博客列表 / Blog
+        description: 完整文章列表，支持分页、封面卡片与标签侧栏。
+        file: page_blog.html

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head
+    th:replace="~{modules/head :: head(title=${singlePage.spec.title}, description=${singlePage.status.excerpt ?: site.subtitle}, canonicalUrl=${singlePage.status.permalink})}"
+  ></head>
+  <body>
+    <div class="page-shell">
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main">
+        <th:block
+          th:with="blogPageSize=${theme.config.blog?.blog_page_size ?: 6},
+                   pageParam=${param.page != null and not #lists.isEmpty(param.page) ? param.page[0] : null},
+                   currentPage=${pageParam != null and pageParam.matches('[0-9]+') ? #conversions.convert(pageParam, 'java.lang.Integer') : 1},
+                   currentPage=${currentPage < 1 ? 1 : currentPage},
+                   posts=${postFinder.list({ page: currentPage, size: blogPageSize })}"
+        >
+          <th:block
+            th:with="safePage=${posts.totalPages > 0 and currentPage > posts.totalPages ? posts.totalPages : currentPage},
+                     posts=${postFinder.list({ page: safePage, size: blogPageSize })}"
+          >
+<div class="blog-layout">
+            <section class="blog-main blog-page">
+              <header class="page-head">
+                <h1 class="section-title" th:text="${singlePage.spec.title}">博客</h1>
+                <p
+                  class="section-meta"
+                  th:text="#{blog.pageInfo(${posts.page}, ${posts.items != null ? posts.items.size() : 0}, ${posts.total})}"
+                ></p>
+              </header>
+
+              <div
+                class="page-intro prose"
+                th:if="${not #strings.isEmpty(singlePage.content?.content)}"
+                th:utext="${singlePage.content.content}"
+              ></div>
+
+              <ul class="blog-list">
+                <th:block th:each="post, iter : ${posts.items}">
+                  <li
+                    th:replace="~{modules/blog-card.html :: card(${post}, ${theme.config.post?.show_cover != false}, ${theme.config.blog?.blog_show_excerpt != false}, ${theme.config.blog?.blog_show_tags != false}, ${iter.index < 2})}"
+                  ></li>
+                </th:block>
+              </ul>
+
+              <th:block th:if="${#lists.isEmpty(posts.items)}">
+                <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
+              </th:block>
+
+              <div th:replace="~{modules/pagination :: pager(${posts}, ${singlePage.status.permalink})}"></div>
+            </section>
+
+            <th:block th:if="${theme.config.advanced?.show_tag_sidebar != false}">
+              <aside th:replace="~{modules/sidebar :: tags}"></aside>
+            </th:block>
+          </div>
+          </th:block>
+        </th:block>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>

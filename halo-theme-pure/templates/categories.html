@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
-  <head th:replace="~{modules/head :: head(title=${#messages.msg('nav.categories') + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <head th:replace="~{modules/head :: head(title=${#messages.msg('nav.categories') + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body>
     <div class="page-shell">
       <header th:replace="~{modules/header :: header}"></header>
 
       <main class="page-main">
-        <a class="back-button" th:href="@{/}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6"></path>
-          </svg>
+        <a class="back-button arrow-link" th:href="@{/}">
+          <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
           <span th:text="#{post.back}">返回</span>
         </a>
 
@@ -32,10 +30,9 @@
               ></p>
             </div>
             <span class="category-count" th:text="${category.postCount ?: 0}">0</span>
-            <svg class="category-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
+            <span class="category-arrow" aria-hidden="true">
+              <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+            </span>
           </a>
         </div>
 

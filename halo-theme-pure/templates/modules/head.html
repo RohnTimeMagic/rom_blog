@@ -1,5 +1,5 @@
 <head
-  th:fragment="head(title, description)"
+  th:fragment="head(title, description, canonicalUrl)"
   th:with="accent=${theme.config.style?.accent_color ?: '#517E94'},
            width=${theme.config.style?.content_width ?: '70rem'},
            radius=${theme.config.style?.radius ?: 'large'},
@@ -30,6 +30,12 @@
     th:title="${site.title}"
   />
   <link rel="stylesheet" th:href="@{/assets/css/style.css}" />
+  <link rel="canonical" th:if="${not #strings.isEmpty(canonicalUrl)}" th:href="${canonicalUrl}" />
+  <link
+    th:if="${fonts == 'wenkai' and not #strings.isEmpty(theme.config.style?.font_wenkai_url)}"
+    rel="stylesheet"
+    th:href="${theme.config.style.font_wenkai_url}"
+  />
 
   <!--
     Use th:text instead of th:inline="css": the CSS inliner escapes "#" and

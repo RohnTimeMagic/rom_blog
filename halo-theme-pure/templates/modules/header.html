@@ -1,4 +1,11 @@
-<th:block th:fragment="header">
+<th:block
+  th:fragment="header"
+  th:with="homeLayout=${theme.config.home?.home_layout ?: 'auto'},
+           blogSlug=${theme.config.home?.blog_page_slug ?: 'blog'},
+           blogPages=${singlePageFinder.list(1, 100).items.?[spec.slug == #root.blogSlug and spec.template == 'page_blog.html']},
+           blogPage=${#lists.isEmpty(blogPages) ? null : blogPages[0]},
+           isProfile=${homeLayout == 'profile' or (homeLayout == 'auto' and blogPage != null)}"
+>
   <header class="site-header" data-header>
     <div class="header-inner">
       <a class="brand" th:href="@{/}" th:text="${site.title}">Pure</a>
@@ -28,6 +35,9 @@
           </th:block>
           <th:block th:unless="${menu != null and not #lists.isEmpty(menu.menuItems)}">
             <div class="nav-item"><a th:href="@{/}" th:text="#{nav.home}">首页</a></div>
+            <div class="nav-item" th:if="${isProfile and blogPage != null}">
+              <a th:href="@{${blogPage.status.permalink}}" th:text="#{nav.blog}">博客</a>
+            </div>
             <div class="nav-item"><a th:href="@{/archives}" th:text="#{nav.archives}">归档</a></div>
             <div class="nav-item"><a th:href="@{/tags}" th:text="#{nav.tags}">标签</a></div>
             <div class="nav-item"><a th:href="@{/categories}" th:text="#{nav.categories}">分类</a></div>

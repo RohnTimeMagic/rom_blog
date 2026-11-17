@@ -11,14 +11,13 @@
       loading="lazy"
     />
 
-    <svg class="post-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-      <polyline points="12 5 19 12 12 19"></polyline>
-    </svg>
+    <span class="post-card-arrow" aria-hidden="true">
+      <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+    </span>
 
     <div class="post-card-body">
       <time
-        th:text="${post.spec.publishTime != null ? #dates.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}"
+        th:text="${post.spec.publishTime != null ? #temporals.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}"
       ></time>
 
       <h2 class="post-card-title">
@@ -35,8 +34,7 @@
       <div class="post-card-tags" th:if="${not #lists.isEmpty(post.tags)}">
         <a
           th:each="tag : ${post.tags}"
-          th:href="@{${tag.status.permalink}}"
-          th:text="${tag.spec.displayName}"
+          th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${null})}"
         ></a>
       </div>
     </div>
@@ -46,16 +44,15 @@
 <li th:fragment="row(post)" class="post-row">
   <a class="post-row-link" th:href="@{${post.status.permalink}}">
     <time
-      th:text="${post.spec.publishTime != null ? #dates.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}"
+      th:text="${post.spec.publishTime != null ? #temporals.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}"
     ></time>
     <span class="post-row-title">
       <span class="post-card-pinned" th:if="${post.spec.pinned}" th:text="#{common.pinned}">置顶</span>
       <span th:text="${post.spec.title}"></span>
     </span>
-    <svg class="post-row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-      <polyline points="12 5 19 12 12 19"></polyline>
-    </svg>
+    <span class="post-row-arrow" aria-hidden="true">
+      <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+    </span>
   </a>
 </li>
 

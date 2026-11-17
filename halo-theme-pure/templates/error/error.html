@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
-  <head th:replace="~{modules/head :: head(title=${'出错了 - ' + site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <head th:replace="~{modules/head :: head(title=${'出错了 - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body>
     <div class="page-shell">
       <header th:replace="~{modules/header :: header}"></header>

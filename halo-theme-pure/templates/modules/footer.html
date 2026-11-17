@@ -26,7 +26,6 @@
         rel="noopener nofollow"
         th:text="${theme.config.footer.police_text}"
       ></a>
-      <a th:href="@{/archives}" th:text="#{nav.archives}">归档</a>
     </div>
 
     <div class="footer-social">
@@ -67,12 +66,28 @@
     </div>
   </div>
 
-  <p class="footer-meta">
+  <p class="footer-meta" th:if="${theme.config.footer?.show_powered_by != false}">
     <span th:text="#{footer.poweredBy}">Powered by</span>
     <a href="https://halo.run" target="_blank" rel="noopener">Halo</a>
     <span>&amp;</span>
-    <a href="https://github.com/cworld1/astro-theme-pure" target="_blank" rel="noopener">Pure</a>
+    <a href="https://github.com/RohnTimeMagic/rom_blog" target="_blank" rel="noopener">Pure</a>
   </p>
 
   <halo:footer />
+
+  <button
+    class="back-to-top"
+    type="button"
+    data-back-to-top
+    th:if="${theme.config.style?.show_back_to_top != false}"
+    th:attr="aria-label=${#messages.msg('common.backToTop')}"
+  >
+    <span class="back-to-top-percent" aria-hidden="true"><span data-back-to-top-percent>0</span><span>%</span></span>
+    <span class="back-to-top-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19V5"></path>
+        <path d="m5 12 7-7 7 7"></path>
+      </svg>
+    </span>
+  </button>
 </footer>

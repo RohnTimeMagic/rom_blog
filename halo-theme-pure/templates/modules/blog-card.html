@@ -1,0 +1,46 @@
+<li
+  th:fragment="card(post, showCover, showExcerpt, showTags, eager)"
+  class="blog-card"
+>
+  <article
+    class="blog-card-inner"
+    th:classappend="${showCover and not #strings.isEmpty(post.spec.cover)} ? 'has-cover' : ''"
+  >
+    <img
+      class="blog-card-cover"
+      th:if="${showCover and not #strings.isEmpty(post.spec.cover)}"
+      th:src="${post.spec.cover}"
+      th:alt="${post.spec.title}"
+      th:loading="${eager} ? 'eager' : 'lazy'"
+      decoding="async"
+    />
+
+    <span class="blog-card-arrow" aria-hidden="true">
+      <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+    </span>
+
+    <div class="blog-card-body">
+      <time
+        th:text="${post.spec.publishTime != null ? #temporals.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}"
+      ></time>
+
+      <h2 class="blog-card-title">
+        <span class="post-card-pinned" th:if="${post.spec.pinned}" th:text="#{common.pinned}">置顶</span>
+        <a class="blog-card-link" th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+      </h2>
+
+      <p
+        class="blog-card-excerpt"
+        th:if="${showExcerpt and not #strings.isEmpty(post.status.excerpt)}"
+        th:text="${#strings.abbreviate(post.status.excerpt, 160)}"
+      ></p>
+
+      <div class="blog-card-tags" th:if="${showTags and not #lists.isEmpty(post.tags)}">
+        <a
+          th:each="tag : ${post.tags}"
+          th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${null})}"
+        ></a>
+      </div>
+    </div>
+  </article>
+</li>

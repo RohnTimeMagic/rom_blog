@@ -4,17 +4,15 @@
   th:attr="lang=${site.language ?: 'zh-CN'}"
   th:with="pageTitle=${title ?: #messages.msg('moments.title')}"
 >
-  <head th:replace="~{modules/head :: head(title=${pageTitle + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <head th:replace="~{modules/head :: head(title=${pageTitle + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body>
     <div class="page-shell">
       <header th:replace="~{modules/header :: header}"></header>
 
       <main class="page-main">
         <div class="page-narrow">
-          <a class="back-button" th:href="@{/moments}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M19 12H5M11 6l-6 6 6 6"></path>
-            </svg>
+          <a class="back-button arrow-link" th:href="@{/moments}">
+            <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
             <span th:text="#{moments.back}">返回瞬间</span>
           </a>
 
@@ -83,8 +81,7 @@
               >
                 <a
                   th:each="tag : ${moment.spec.tags}"
-                  th:href="@{/moments(tag=${tag})}"
-                  th:text="'#' + ${tag}"
+                  th:replace="~{modules/tag.html :: pill(${tag}, null, @{/moments(tag=${tag})}, ${null})}"
                 ></a>
               </div>
 

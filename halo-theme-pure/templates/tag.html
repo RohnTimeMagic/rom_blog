@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
-  <head th:replace="~{modules/head :: head(title=${'#' + tag.spec.displayName + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <head th:replace="~{modules/head :: head(title=${'#' + tag.spec.displayName + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body>
     <div class="page-shell">
       <header th:replace="~{modules/header :: header}"></header>
 
       <main class="page-main">
-        <a class="back-button" th:href="@{/tags}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6"></path>
-          </svg>
+        <a class="back-button arrow-link" th:href="@{/tags}">
+          <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
           <span th:text="#{post.back}">返回</span>
         </a>
 
@@ -29,7 +27,7 @@
           <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
         </th:block>
 
-        <div th:replace="~{modules/pagination :: pager(${posts})}"></div>
+        <div th:replace="~{modules/pagination :: pager(${posts}, ${tag.status.permalink})}"></div>
       </main>
 
       <footer th:replace="~{modules/footer :: footer}"></footer>
