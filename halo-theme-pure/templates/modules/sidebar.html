@@ -1,0 +1,22 @@
+<aside th:fragment="tags" class="sidebar" th:with="sidebarTags=${tagFinder.list(1, 50)}">
+  <th:block th:if="${not #lists.isEmpty(sidebarTags)}">
+    <h2 class="sidebar-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"></path>
+        <circle cx="7.5" cy="7.5" r="1.5"></circle>
+      </svg>
+      <span th:text="#{common.tags}">标签</span>
+    </h2>
+    <div class="tag-cloud">
+      <a
+        class="tag-pill"
+        th:each="tag : ${sidebarTags}"
+        th:href="@{${tag.status.permalink}}"
+      >
+        <span th:text="'#' + ${tag.spec.displayName}"></span>
+        <sup th:text="${tag.postCount ?: 0}"></sup>
+      </a>
+    </div>
+    <a class="sidebar-more" th:href="@{/tags}" th:text="#{common.viewAll} + ' →'">查看全部 →</a>
+  </th:block>
+</aside>

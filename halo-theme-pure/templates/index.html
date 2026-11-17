@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head th:replace="~{modules/head :: head(title=${site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <body>
+    <div class="page-shell">
+      <div class="page-glow" aria-hidden="true"></div>
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main">
+        <section
+          class="hero"
+          th:if="${theme.config.hero?.show_hero != false}"
+          th:with="heroTitle=${not #strings.isEmpty(theme.config.hero?.hero_title) ? theme.config.hero.hero_title : site.title},
+                   heroSubtitle=${not #strings.isEmpty(theme.config.hero?.hero_subtitle) ? theme.config.hero.hero_subtitle : site.subtitle},
+                   heroAvatar=${not #strings.isEmpty(theme.config.hero?.hero_avatar) ? theme.config.hero.hero_avatar : site.favicon},
+                   heroLocation=${theme.config.hero?.hero_location},
+                   ctaText=${theme.config.hero?.hero_cta_text},
+                   ctaUrl=${not #strings.isEmpty(theme.config.hero?.hero_cta_url) ? theme.config.hero.hero_cta_url : '/archives'}"
+        >
+          <img
+            class="hero-avatar"
+            th:if="${not #strings.isEmpty(heroAvatar)}"
+            th:src="${heroAvatar}"
+            th:alt="${heroTitle}"
+          />
+          <img
+            class="hero-avatar"
+            th:unless="${not #strings.isEmpty(heroAvatar)}"
+            th:src="@{/assets/images/logo.svg}"
+            th:alt="${heroTitle}"
+          />
+
+          <h1 th:text="${heroTitle}">Pure</h1>
+          <p class="hero-subtitle" th:if="${not #strings.isEmpty(heroSubtitle)}" th:text="${heroSubtitle}"></p>
+
+          <div class="hero-labels">
+            <span class="hero-label" th:if="${not #strings.isEmpty(heroLocation)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+              </svg>
+              <span th:text="${heroLocation}"></span>
+            </span>
+
+            <a
+              class="hero-label"
+              th:if="${not #strings.isEmpty(theme.config.footer?.social_github)}"
+              th:href="${theme.config.footer.social_github}"
+              target="_blank"
+              rel="noopener nofollow"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"></path>
+              </svg>
+              <span>GitHub</span>
+            </a>
+
+            <a
+              class="hero-label"
+              th:if="${not #strings.isEmpty(theme.config.footer?.social_email)}"
+              th:href="|mailto:${theme.config.footer.social_email}|"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="m3 7 9 6 9-6"></path>
+              </svg>
+              <span>Email</span>
+            </a>
+
+            <span class="hero-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 3h7l4 4v14H7z"></path>
+                <path d="M14 3v4h4M10 12h5M10 16h5"></path>
+              </svg>
+              <strong th:text="${posts.total}">0</strong>
+              <span th:text="#{common.posts}">篇文章</span>
+            </span>
+          </div>
+
+          <a class="hero-cta" th:if="${not #strings.isEmpty(ctaText)}" th:href="@{${ctaUrl}}">
+            <span class="hero-dot" aria-hidden="true"></span>
+            <span th:text="${ctaText}"></span>
+          </a>
+        </section>
+
+        <section class="home-about" th:if="${not #strings.isEmpty(theme.config.hero?.home_about)}">
+          <h2 class="home-about-title" th:text="#{home.about}">关于</h2>
+          <p class="home-about-text" th:text="${theme.config.hero.home_about}"></p>
+        </section>
+
+        <div class="blog-layout">
+          <section class="blog-main">
+            <h1 class="section-title" th:text="#{home.latest}">最新文章</h1>
+            <div class="section-meta">
+              <span th:text="#{home.pageInfo(${posts.page}, ${posts.total})}">第 1 页 · 共 0 篇文章</span>
+              <a th:href="@{/archives}" th:text="#{home.byYears} + ' →'">按年份查看 →</a>
+            </div>
+
+            <ul class="post-list">
+              <th:block th:each="post : ${posts.items}">
+                <li th:replace="~{modules/post-card :: card(${post}, ${theme.config.post?.show_cover != false})}"></li>
+              </th:block>
+            </ul>
+
+            <th:block th:if="${#lists.isEmpty(posts.items)}">
+              <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
+            </th:block>
+
+            <div class="blog-actions">
+              <a class="button-ahead" th:href="@{/archives}">
+                <span th:text="#{home.morePosts}">更多文章</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div th:replace="~{modules/pagination :: pager(${posts})}"></div>
+          </section>
+
+          <th:block th:if="${theme.config.advanced?.show_tag_sidebar != false}">
+            <aside th:replace="~{modules/sidebar :: tags}"></aside>
+          </th:block>
+        </div>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>

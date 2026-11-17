@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head th:replace="~{modules/head :: head(title=${author.spec.displayName + ' - ' + site.title}, description=${author.spec.bio ?: (site.seo?.description ?: site.subtitle)})}"></head>
+  <body>
+    <div class="page-shell">
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main">
+        <a class="back-button" th:href="@{/}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"></path>
+          </svg>
+          <span th:text="#{post.back}">返回</span>
+        </a>
+
+        <header class="author-card">
+          <img
+            class="author-avatar"
+            th:if="${not #strings.isEmpty(author.spec.avatar)}"
+            th:src="${author.spec.avatar}"
+            th:alt="${author.spec.displayName}"
+          />
+          <div class="author-copy">
+            <p class="page-eyebrow">Author</p>
+            <h1 th:text="${author.spec.displayName}">作者</h1>
+            <p th:if="${not #strings.isEmpty(author.spec.bio)}" th:text="${author.spec.bio}"></p>
+          </div>
+        </header>
+
+        <p class="section-meta">
+          <span th:text="#{archives.count(${posts.total})}">0 篇文章</span>
+        </p>
+
+        <ul class="post-list">
+          <th:block th:each="post : ${posts.items}">
+            <li th:replace="~{modules/post-card :: card(${post}, ${theme.config.post?.show_cover != false})}"></li>
+          </th:block>
+        </ul>
+
+        <th:block th:if="${#lists.isEmpty(posts.items)}">
+          <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
+        </th:block>
+
+        <div th:replace="~{modules/pagination :: pager(${posts})}"></div>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>

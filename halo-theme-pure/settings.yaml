@@ -1,0 +1,189 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: halo-theme-pure-setting
+spec:
+  forms:
+    - group: style
+      label: 外观
+      formSchema:
+        - $formkit: radio
+          name: color_scheme
+          label: 默认配色
+          value: system
+          options:
+            - label: 跟随系统
+              value: system
+            - label: 浅色
+              value: light
+            - label: 深色
+              value: dark
+        - $formkit: color
+          name: accent_color
+          label: 强调色
+          value: "#517E94"
+          help: 用于链接悬停、目录高亮、标签与装饰。默认取自 Astro Theme Pure 的主色。
+        - $formkit: select
+          name: font_family
+          label: 正文字体
+          value: system
+          options:
+            - label: 系统无衬线
+              value: system
+            - label: 系统衬线
+              value: serif
+            - label: 圆润无衬线
+              value: rounded
+        - $formkit: select
+          name: content_width
+          label: 内容宽度
+          value: 70rem
+          options:
+            - label: 标准（70rem）
+              value: 70rem
+            - label: 紧凑（64rem）
+              value: 64rem
+            - label: 宽松（76rem）
+              value: 76rem
+        - $formkit: select
+          name: radius
+          label: 圆角大小
+          value: large
+          options:
+            - label: 小
+              value: small
+            - label: 中
+              value: medium
+            - label: 大
+              value: large
+        - $formkit: switch
+          name: enable_animation
+          label: 启用过渡动画
+          value: true
+
+    - group: hero
+      label: 首页
+      formSchema:
+        - $formkit: switch
+          name: show_hero
+          label: 显示首页 Hero 区
+          value: true
+        - $formkit: text
+          name: hero_title
+          label: Hero 标题
+          placeholder: 留空则使用站点标题
+        - $formkit: textarea
+          name: hero_subtitle
+          label: Hero 副标题
+          rows: 3
+          placeholder: 留空则使用站点副标题
+        - $formkit: text
+          name: hero_avatar
+          label: 头像地址
+          placeholder: 留空则使用站点图标
+        - $formkit: text
+          name: hero_location
+          label: 位置标签
+          placeholder: 例如：Hangzhou, China
+          help: 显示在头像下方，留空则隐藏。
+        - $formkit: text
+          name: hero_cta_text
+          label: Hero 按钮文字
+          value: 浏览全部文章
+          placeholder: 留空则隐藏按钮
+        - $formkit: text
+          name: hero_cta_url
+          label: Hero 按钮链接
+          value: /archives
+          placeholder: /archives
+        - $formkit: textarea
+          name: home_about
+          label: 首页「关于」段落
+          rows: 4
+          placeholder: 留空则隐藏该段落
+          help: 显示在 Hero 与文章列表之间。
+
+    - group: post
+      label: 文章
+      formSchema:
+        - $formkit: switch
+          name: show_cover
+          label: 在文章列表中显示封面
+          value: true
+        - $formkit: switch
+          name: show_toc
+          label: 显示文章目录
+          value: true
+        - $formkit: switch
+          name: show_progress
+          label: 显示阅读进度条
+          value: true
+        - $formkit: switch
+          name: show_reading_time
+          label: 显示字数与阅读时长
+          value: true
+        - $formkit: switch
+          name: show_visit
+          label: 显示访问量
+          value: true
+        - $formkit: switch
+          name: show_prev_next
+          label: 显示上一篇 / 下一篇
+          value: true
+        - $formkit: switch
+          name: enable_comment
+          label: 启用评论
+          value: true
+          help: 需要安装评论插件（如 halo-plugin-comment）。
+
+    - group: footer
+      label: 页脚
+      formSchema:
+        - $formkit: text
+          name: copyright
+          label: 版权名称
+          placeholder: 留空则使用站点标题
+        - $formkit: number
+          name: since_year
+          label: 起始年份
+          value: 2024
+        - $formkit: text
+          name: icp_text
+          label: ICP 备案号
+          placeholder: 京ICP备00000000号
+        - $formkit: text
+          name: police_text
+          label: 公安备案号
+          placeholder: 京公网安备00000000000000号
+        - $formkit: text
+          name: social_github
+          label: GitHub 地址
+          placeholder: https://github.com/yourname
+        - $formkit: text
+          name: social_email
+          label: 邮箱
+          placeholder: you@example.com
+        - $formkit: switch
+          name: show_rss
+          label: 显示 RSS 入口
+          value: true
+
+    - group: advanced
+      label: 高级
+      formSchema:
+        - $formkit: switch
+          name: show_tag_sidebar
+          label: 首页显示标签侧栏
+          value: true
+        - $formkit: number
+          name: search_size
+          label: 本地搜索索引文章数
+          value: 100
+          min: 10
+          max: 500
+          help: 搜索为纯前端实现，会一次性拉取该数量的文章标题与摘要。
+        - $formkit: textarea
+          name: custom_css
+          label: 自定义 CSS
+          rows: 6
+          placeholder: 会以内联样式注入到页面 head

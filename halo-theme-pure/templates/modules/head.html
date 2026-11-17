@@ -1,0 +1,83 @@
+<head
+  th:fragment="head(title, description)"
+  th:with="accent=${theme.config.style?.accent_color ?: '#517E94'},
+           width=${theme.config.style?.content_width ?: '70rem'},
+           radius=${theme.config.style?.radius ?: 'large'},
+           scheme=${theme.config.style?.color_scheme ?: 'system'},
+           fonts=${theme.config.style?.font_family ?: 'system'}"
+>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title th:text="${title}"></title>
+  <meta th:if="${not #strings.isEmpty(description)}" name="description" th:content="${description}" />
+
+  <meta property="og:title" th:content="${title}" />
+  <meta property="og:description" th:if="${not #strings.isEmpty(description)}" th:content="${description}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" th:content="${site.title}" />
+  <meta name="twitter:card" content="summary" />
+
+  <meta name="theme-color" content="#FCFCFD" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0B10" media="(prefers-color-scheme: dark)" />
+
+  <link rel="icon" th:if="${not #strings.isEmpty(site.favicon)}" th:href="${site.favicon}" />
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    th:if="${theme.config.footer?.show_rss != false}"
+    th:href="@{/rss.xml}"
+    th:title="${site.title}"
+  />
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}" />
+
+  <!--
+    Use th:text instead of th:inline="css": the CSS inliner escapes "#" and
+    leading digits (e.g. "#517E94" -> "\#517E94", "70rem" -> "\37 0rem"),
+    which invalidates the custom properties.
+  -->
+  <style th:text="|:root{--accent:${accent};--container:${width};}|"></style>
+  <style th:if="${not #strings.isEmpty(theme.config.advanced?.custom_css)}" th:utext="${theme.config.advanced.custom_css}"></style>
+
+  <script th:inline="javascript">
+    window.__PURE__ = {
+      scheme: /*[[${scheme}]]*/ 'system',
+      fonts: /*[[${fonts}]]*/ 'system',
+      radius: /*[[${radius}]]*/ 'large',
+      searchSize: /*[[${theme.config.advanced?.search_size ?: 100}]]*/ 100,
+      motion: /*[[${theme.config.style?.enable_animation != false}]]*/ true,
+      copyLabel: /*[[${#messages.msg('post.copy')}]]*/ 'Copy',
+      copiedLabel: /*[[${#messages.msg('post.copied')}]]*/ 'Copied'
+    };
+  </script>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var preferred = (window.__PURE__ && window.__PURE__.scheme) || "system";
+      var stored = null;
+      try {
+        stored = localStorage.getItem("pure-scheme");
+      } catch (e) {
+        stored = null;
+      }
+      var mode =
+        stored === "light" || stored === "dark" || stored === "system"
+          ? stored
+          : preferred;
+      if (mode !== "light" && mode !== "dark") mode = "system";
+      var dark =
+        mode === "dark" ||
+        (mode === "system" &&
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.setAttribute("data-scheme", dark ? "dark" : "light");
+      root.setAttribute("data-theme-mode", mode);
+      root.setAttribute("data-fonts", (window.__PURE__ && window.__PURE__.fonts) || "system");
+      root.setAttribute("data-radius", (window.__PURE__ && window.__PURE__.radius) || "large");
+      root.setAttribute(
+        "data-motion",
+        window.__PURE__ && window.__PURE__.motion === false ? "off" : "on"
+      );
+    })();
+  </script>
+</head>

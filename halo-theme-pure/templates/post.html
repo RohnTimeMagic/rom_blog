@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head th:replace="~{modules/head :: head(title=${post.spec.title + ' - ' + site.title}, description=${post.status.excerpt ?: (site.seo?.description ?: '')})}"></head>
+  <body>
+    <div class="page-shell">
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main">
+        <div class="post-wrap">
+          <a class="back-button" th:href="@{/archives}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5M11 6l-6 6 6 6"></path>
+            </svg>
+            <span th:text="#{post.back}">返回</span>
+          </a>
+
+          <article class="post" th:with="pt=${post.spec.publishTime}">
+            <header class="post-header">
+              <div class="post-meta">
+                <span class="meta-item" th:if="${pt != null}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                    <path d="M8 3v4M16 3v4M3 10h18"></path>
+                  </svg>
+                  <time th:text="${#dates.format(pt, 'yyyy-MM-dd')}"></time>
+                </span>
+
+                <span class="meta-item" th:if="${theme.config.post?.show_reading_time != false}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 7v5l3 2"></path>
+                  </svg>
+                  <span
+                    data-reading-time
+                    th:attr="data-words-label=${#messages.msg('post.words')},data-minutes-label=${#messages.msg('post.readingTime')}"
+                  ></span>
+                </span>
+
+                <span class="meta-item" th:if="${theme.config.post?.show_visit != false}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                  </svg>
+                  <span th:text="${post.stats?.visit ?: 0} + ' ' + #{post.views}">0 次阅读</span>
+                </span>
+              </div>
+
+              <h1 class="post-title" th:text="${post.spec.title}">标题</h1>
+
+              <blockquote class="post-excerpt" th:if="${not #strings.isEmpty(post.status.excerpt)}">
+                <q th:text="${post.status.excerpt}"></q>
+              </blockquote>
+
+              <div class="post-tags" th:if="${not #lists.isEmpty(post.tags)}">
+                <a
+                  th:each="tag : ${post.tags}"
+                  th:href="@{${tag.status.permalink}}"
+                  th:text="${tag.spec.displayName}"
+                ></a>
+              </div>
+
+              <div class="post-divider"></div>
+            </header>
+
+            <div class="post-layout">
+              <div
+                class="post-body prose"
+                th:utext="${post.content.content}"
+                data-post-content
+                th:attr="data-show-progress=${theme.config.post?.show_progress != false},data-copy-label=${#messages.msg('post.copy')},data-copied-label=${#messages.msg('post.copied')}"
+              ></div>
+
+              <aside class="post-aside" th:if="${theme.config.post?.show_toc != false}">
+                <div class="toc" data-toc hidden>
+                  <p class="toc-title" th:text="#{post.toc}">本页目录</p>
+                  <nav class="toc-list" data-toc-list></nav>
+                </div>
+              </aside>
+            </div>
+
+            <footer class="post-footer">
+              <div
+                class="post-nav"
+                th:if="${theme.config.post?.show_prev_next != false}"
+                th:with="cursor=${postFinder.cursor(post.metadata.name)}"
+              >
+                <a
+                  class="post-nav-item"
+                  th:if="${cursor.hasPrevious()}"
+                  th:href="@{${cursor.previous.status.permalink}}"
+                  rel="prev"
+                >
+                  <span th:text="#{post.prevPost}">上一篇</span>
+                  <strong th:text="${cursor.previous.spec.title}"></strong>
+                </a>
+                <a
+                  class="post-nav-item align-right"
+                  th:if="${cursor.hasNext()}"
+                  th:href="@{${cursor.next.status.permalink}}"
+                  rel="next"
+                >
+                  <span th:text="#{post.nextPost}">下一篇</span>
+                  <strong th:text="${cursor.next.spec.title}"></strong>
+                </a>
+              </div>
+
+              <div class="comments" th:if="${theme.config.post?.enable_comment != false and haloCommentEnabled}">
+                <h2 class="comments-title" th:text="#{post.commentTitle}">评论</h2>
+                <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+              </div>
+            </footer>
+          </article>
+        </div>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>

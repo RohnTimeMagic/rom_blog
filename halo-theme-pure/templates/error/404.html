@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head th:replace="~{modules/head :: head(title=${'页面未找到 - ' + site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <body>
+    <div class="page-shell">
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main page-narrow">
+        <div class="error-page">
+          <p class="error-code" th:text="${error.status}">404</p>
+          <h1 th:text="${#strings.defaultString(error.title, '页面未找到')}">页面未找到</h1>
+          <p class="error-detail" th:if="${not #strings.isEmpty(error.detail)}" th:text="${error.detail}"></p>
+          <a class="button" th:href="@{/}" th:text="#{common.backHome}">返回首页</a>
+        </div>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>

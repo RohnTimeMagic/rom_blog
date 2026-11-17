@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head th:replace="~{modules/head :: head(title=${#messages.msg('nav.categories') + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle})}"></head>
+  <body>
+    <div class="page-shell">
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main">
+        <a class="back-button" th:href="@{/}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"></path>
+          </svg>
+          <span th:text="#{post.back}">返回</span>
+        </a>
+
+        <h1 class="section-title" th:text="#{nav.categories}">分类</h1>
+        <p class="section-meta">
+          <span th:text="#{categories.count(${#lists.size(categories)})}">0 个分类</span>
+        </p>
+
+        <div class="category-list">
+          <a
+            class="category-item"
+            th:each="category : ${categories}"
+            th:href="@{${category.status.permalink}}"
+          >
+            <div class="category-copy">
+              <h2 th:text="${category.spec.displayName}"></h2>
+              <p
+                th:if="${not #strings.isEmpty(category.spec.description)}"
+                th:text="${category.spec.description}"
+              ></p>
+            </div>
+            <span class="category-count" th:text="${category.postCount ?: 0}">0</span>
+            <svg class="category-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <th:block th:if="${#lists.isEmpty(categories)}">
+          <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
+        </th:block>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+  <head th:replace="~{modules/head :: head(title=${category.spec.displayName + ' - ' + site.title}, description=${category.spec.description ?: (site.seo?.description ?: site.subtitle)})}"></head>
+  <body>
+    <div class="page-shell">
+      <header th:replace="~{modules/header :: header}"></header>
+
+      <main class="page-main">
+        <a class="back-button" th:href="@{/categories}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6"></path>
+          </svg>
+          <span th:text="#{post.back}">返回</span>
+        </a>
+
+        <p class="page-eyebrow">Category</p>
+        <h1 class="section-title" th:text="${category.spec.displayName}">分类</h1>
+        <p
+          class="section-meta"
+          th:if="${not #strings.isEmpty(category.spec.description)}"
+          th:text="${category.spec.description}"
+        ></p>
+        <p class="section-meta">
+          <span th:text="#{archives.count(${posts.total})}">0 篇文章</span>
+        </p>
+
+        <ul class="post-list">
+          <th:block th:each="post : ${posts.items}">
+            <li th:replace="~{modules/post-card :: card(${post}, ${theme.config.post?.show_cover != false})}"></li>
+          </th:block>
+        </ul>
+
+        <th:block th:if="${#lists.isEmpty(posts.items)}">
+          <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
+        </th:block>
+
+        <div th:replace="~{modules/pagination :: pager(${posts})}"></div>
+      </main>
+
+      <footer th:replace="~{modules/footer :: footer}"></footer>
+    </div>
+    <script th:src="@{/assets/js/main.js}"></script>
+  </body>
+</html>
