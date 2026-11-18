@@ -4,7 +4,8 @@
 # 本地 Halo 调试环境（JDK、jar、数据库、日志、主题链接）
 /local/
 
-# 本地版本化构建产物（只跟踪根目录的 halo-theme-pure.zip）
+# 本地构建产物，发布时作为 GitHub Release 附件上传
+/halo-theme-pure.zip
 /halo-theme-pure-*.zip
 
 # 本地 Agent 工作目录
