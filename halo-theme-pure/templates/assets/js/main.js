@@ -880,37 +880,322 @@
   /* 首页一言 ------------------------------------------------------------- */
   var hitokoto = $("[data-hitokoto]");
   if (hitokoto) {
-    var hitokotoText = $(".hero-hitokoto-text", hitokoto);
-    var hitokotoSource = $(".hero-hitokoto-source", hitokoto);
-    var hitokotoController = new AbortController();
-    var hitokotoTimer = window.setTimeout(function () {
-      hitokotoController.abort();
-    }, 5000);
+    var renderHitokoto =
+      window.__PURE_HITOKOTO_RENDER__ ||
+      function (el, data) {
+        if (!el || !data || !data.text) return false;
+        var text = $(".hero-hitokoto-text", el);
+        var source = $(".hero-hitokoto-source", el);
+        if (text) text.textContent = "“" + data.text + "”";
+        if (source) source.textContent = data.from ? "—— " + data.from : "";
+        el.hidden = false;
+        el.classList.add("is-ready");
+        return true;
+      };
 
-    fetch("https://v1.hitokoto.cn/?encode=json&charset=utf-8", {
-      signal: hitokotoController.signal
-    })
-      .then(function (response) {
-        if (!response.ok) throw new Error("Bad response");
-        return response.json();
-      })
-      .then(function (data) {
-        if (!data || !data.hitokoto) throw new Error("Empty hitokoto");
-        if (hitokotoText) {
-          hitokotoText.textContent = "“" + data.hitokoto + "”";
+    var cachedHitokoto = window.__PURE_HITOKOTO_CACHE__;
+    var hasCachedHitokoto = !!(cachedHitokoto && cachedHitokoto.text);
+    if (hasCachedHitokoto) {
+      renderHitokoto(hitokoto, cachedHitokoto);
+    }
+
+    var hitokotoRequest = window.__PURE_HITOKOTO__;
+    if (!hitokotoRequest) {
+      if (window.__PURE_HITOKOTO_FETCH__) {
+        hitokotoRequest = window.__PURE_HITOKOTO_FETCH__();
+      } else {
+        hitokotoRequest = fetch(
+          "https://v1.hitokoto.cn/?encode=json&charset=utf-8",
+          { credentials: "omit" }
+        )
+          .then(function (response) {
+            if (!response.ok) throw new Error("Bad response");
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !data.hitokoto) throw new Error("Empty hitokoto");
+            return { text: data.hitokoto, from: data.from || "" };
+          })
+          .catch(function () {
+            return null;
+          });
+      }
+    }
+
+    hitokotoRequest.then(function (data) {
+      if (!data) {
+        if (!hasCachedHitokoto) hitokoto.hidden = true;
+        return;
+      }
+      // 有缓存时先用缓存渲染，后台请求只刷新下一次访问的内容，避免文字闪换。
+      if (!hasCachedHitokoto) {
+        renderHitokoto(hitokoto, data);
+      }
+    });
+  }
+
+  /* 文章外链悬停卡片 ----------------------------------------------------- */
+  var linkPreviewEnabled =
+    !window.__PURE__ || window.__PURE__.linkPreview !== false;
+  var linkPreviewEndpoint =
+    (window.__PURE__ && window.__PURE__.linkPreviewEndpoint) ||
+    "/apis/api.hyperlink.halo.run/v1alpha1/link-detail?url={url}";
+  var linkPreviewHover =
+    window.matchMedia && window.matchMedia("(hover: hover)").matches;
+
+  if (linkPreviewEnabled && linkPreviewHover && $(".prose")) {
+    (function () {
+      var preview = doc.createElement("div");
+      preview.className = "link-preview";
+      preview.id = "pure-link-preview";
+      preview.setAttribute("role", "tooltip");
+      preview.setAttribute("aria-hidden", "true");
+      preview.innerHTML =
+        '<div class="link-preview-media"><img alt="" loading="eager" decoding="async" /></div>' +
+        '<div class="link-preview-body">' +
+        '<p class="link-preview-title"></p>' +
+        '<p class="link-preview-desc"></p>' +
+        '<div class="link-preview-meta">' +
+        '<img class="link-preview-icon" alt="" loading="eager" decoding="async" />' +
+        '<span class="link-preview-domain"></span>' +
+        '<span class="link-preview-kind">website</span>' +
+        "</div></div>";
+      doc.body.appendChild(preview);
+
+      var media = $(".link-preview-media", preview);
+      var image = $(".link-preview-media img", preview);
+      var title = $(".link-preview-title", preview);
+      var desc = $(".link-preview-desc", preview);
+      var icon = $(".link-preview-icon", preview);
+      var domain = $(".link-preview-domain", preview);
+
+      var cache = {};
+      var timer = 0;
+      var activeLink = null;
+      var token = 0;
+
+      var hide = function () {
+        token++;
+        activeLink = null;
+        window.clearTimeout(timer);
+        preview.classList.remove("is-visible");
+        preview.setAttribute("aria-hidden", "true");
+        if (preview._link) {
+          preview._link.removeAttribute("aria-describedby");
+          preview._link = null;
         }
-        if (hitokotoSource) {
-          hitokotoSource.textContent = data.from ? "—— " + data.from : "";
+      };
+
+      var isExternal = function (link) {
+        var href = link.getAttribute("href") || "";
+        if (!/^https?:\/\//i.test(href)) return false;
+        if (link.closest("pre, code, .link-preview")) return false;
+        if (link.querySelector("img, picture, video")) return false;
+        if (link.hasAttribute("data-no-link-preview")) return false;
+        try {
+          var url = new URL(link.href, window.location.href);
+          return url.origin !== window.location.origin;
+        } catch (e) {
+          return false;
         }
-        hitokoto.hidden = false;
-        hitokoto.classList.add("is-ready");
-      })
-      .catch(function () {
-        hitokoto.hidden = true;
-      })
-      .finally(function () {
-        window.clearTimeout(hitokotoTimer);
+      };
+
+      var absolute = function (value, base) {
+        if (!value) return "";
+        try {
+          return new URL(value, base).href;
+        } catch (e) {
+          return value;
+        }
+      };
+
+      var metaFor = function (link) {
+        var url = link.href;
+        if (Object.prototype.hasOwnProperty.call(cache, url)) {
+          return Promise.resolve(cache[url]);
+        }
+
+        var storageKey = "pure-link-preview:" + url;
+        var stored = null;
+        try {
+          stored = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        } catch (e) {
+          stored = null;
+        }
+        if (
+          stored &&
+          (stored.title ||
+            stored.description ||
+            stored.image ||
+            stored.icon)
+        ) {
+          cache[url] = stored;
+          return Promise.resolve(stored);
+        }
+
+        var endpoint =
+          linkPreviewEndpoint.indexOf("{url}") >= 0
+            ? linkPreviewEndpoint.replace("{url}", encodeURIComponent(url))
+            : linkPreviewEndpoint +
+              (linkPreviewEndpoint.indexOf("?") >= 0 ? "&" : "?") +
+              "url=" +
+              encodeURIComponent(url);
+
+        return fetch(endpoint, {
+          credentials: "same-origin",
+          headers: { Accept: "application/json" }
+        })
+          .then(function (response) {
+            if (!response.ok) throw new Error("Bad response");
+            return response.json();
+          })
+          .then(function (data) {
+            if (
+              !data ||
+              (!data.title &&
+                !data.description &&
+                !data.image &&
+                !data.icon)
+            ) {
+              throw new Error("Empty metadata");
+            }
+            var meta = {
+              title: data.title || "",
+              description: data.description || "",
+              image: data.image || "",
+              icon: data.icon || "",
+              url: data.url || url
+            };
+            cache[url] = meta;
+            try {
+              sessionStorage.setItem(storageKey, JSON.stringify(meta));
+            } catch (e) {
+              /* ignore */
+            }
+            return meta;
+          })
+          .catch(function () {
+            cache[url] = null;
+            return null;
+          });
+      };
+
+      var place = function (link) {
+        var rect = link.getBoundingClientRect();
+        var width = preview.offsetWidth;
+        var height = preview.offsetHeight;
+        var margin = 12;
+        var gap = 10;
+        var left = rect.left + rect.width / 2 - width / 2;
+        var top = rect.top - height - gap;
+
+        left = Math.max(
+          margin,
+          Math.min(left, window.innerWidth - width - margin)
+        );
+        if (top < margin) top = rect.bottom + gap;
+        top = Math.max(
+          margin,
+          Math.min(top, window.innerHeight - height - margin)
+        );
+
+        preview.style.left = Math.round(left) + "px";
+        preview.style.top = Math.round(top) + "px";
+      };
+
+      var show = function (link, meta) {
+        var base = meta.url || link.href;
+        var imageSrc = absolute(meta.image, base);
+        // 标题和描述都为空时，封面多半是站点占位图（如微信公众号），不展示。
+        if (!meta.title && !meta.description) imageSrc = "";
+        var iconSrc = absolute(meta.icon, base);
+
+        domain.textContent = (function () {
+          try {
+            return new URL(base).hostname.replace(/^www\./, "");
+          } catch (e) {
+            return "";
+          }
+        })();
+        title.textContent =
+          meta.title || link.textContent.trim() || domain.textContent;
+        desc.textContent = meta.description || "";
+
+        media.hidden = !imageSrc;
+        image.hidden = !imageSrc;
+        if (imageSrc) image.src = imageSrc;
+        else image.removeAttribute("src");
+
+        icon.hidden = !iconSrc;
+        if (iconSrc) icon.src = iconSrc;
+        else icon.removeAttribute("src");
+
+        preview.classList.remove("is-visible");
+        preview._link = link;
+        link.setAttribute("aria-describedby", "pure-link-preview");
+        place(link);
+        preview.setAttribute("aria-hidden", "false");
+        preview.classList.add("is-visible");
+      };
+
+      var open = function (link) {
+        var current = ++token;
+        metaFor(link).then(function (meta) {
+          if (!meta || token !== current || activeLink !== link) return;
+          show(link, meta);
+        });
+      };
+
+      var schedule = function (link) {
+        if (link === activeLink) return;
+        hide();
+        activeLink = link;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function () {
+          if (activeLink === link) open(link);
+        }, 120);
+      };
+
+      doc.addEventListener("mouseover", function (event) {
+        var link = event.target.closest && event.target.closest("a[href]");
+        if (!link || !link.closest(".prose") || !isExternal(link)) return;
+        schedule(link);
       });
+
+      doc.addEventListener("mouseout", function (event) {
+        var link = event.target.closest && event.target.closest("a[href]");
+        if (!link || link !== activeLink) return;
+        if (event.relatedTarget && link.contains(event.relatedTarget)) return;
+        hide();
+      });
+
+      doc.addEventListener("focusin", function (event) {
+        var link = event.target.closest && event.target.closest("a[href]");
+        if (!link || !link.closest(".prose") || !isExternal(link)) return;
+        schedule(link);
+      });
+
+      doc.addEventListener("focusout", function (event) {
+        var link = event.target.closest && event.target.closest("a[href]");
+        if (!link || link !== activeLink) return;
+        if (event.relatedTarget && link.contains(event.relatedTarget)) return;
+        hide();
+      });
+
+      doc.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") hide();
+      });
+
+      window.addEventListener("scroll", hide, { passive: true });
+      window.addEventListener("resize", hide);
+
+      image.addEventListener("error", function () {
+        media.hidden = true;
+      });
+      icon.addEventListener("error", function () {
+        icon.hidden = true;
+      });
+    })();
   }
 
   /* About 区 Markdown ---------------------------------------------------- */

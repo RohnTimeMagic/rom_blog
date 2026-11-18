@@ -252,6 +252,16 @@ spec:
           value: true
           help: 在文章标题上方显示封面大图，并带模糊背景。
         - $formkit: switch
+          name: link_preview
+          label: 文章外链悬停卡片
+          value: true
+          help: 鼠标悬停文章内的外部链接时显示标题、描述、封面与站点图标。需要安装并启用「编辑器超链接卡片」（editor-hyperlink-card）插件；接口不可用时自动不显示。
+        - $formkit: text
+          name: link_preview_endpoint
+          label: 链接元数据接口
+          value: /apis/api.hyperlink.halo.run/v1alpha1/link-detail?url={url}
+          help: 接口需返回 title / description / icon / image / url 字段；{url} 会替换为编码后的链接。可换成自己的代理或元数据服务。
+        - $formkit: switch
           name: show_toc
           label: 显示文章目录
           value: true

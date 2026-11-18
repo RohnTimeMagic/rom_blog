@@ -17,6 +17,7 @@
 - 左右箭头统一为 Astro Pure 式两段动画，支持键盘与减少动画
 - 返回顶部按钮：显示滚动百分比，支持平滑滚动与减少动画
 - 文章页：封面大图（带模糊背景）、前端目录（阅读进度条 + 激活高亮）、阅读进度条、更新时间、阅读量、字数、预计阅读时间、上一篇 / 下一篇
+- 外链悬停卡片：悬停文章内外部链接时显示标题、描述、封面、favicon 与域名（依赖 `editor-hyperlink-card` 插件）
 - 单篇评论开关：结合全局开关与 `post.spec.allowComment`
 - 标签侧栏、按年份归档、浅 / 深 / 跟随系统三态切换
 - 正文字体可选霞鹜文楷（LXGW WenKai）与仓耳今楷（CangEr JinKai）；霞鹜文楷默认从 npmmirror 加载，仓耳今楷默认从 jsDelivr 社区 CDN 加载，也可自托管
@@ -83,6 +84,8 @@
 | 首页 | `show_home_skills` / `home_skills` | 技能 | `true` / 空 |
 | 文章 | `show_cover` | 列表 / Blog 卡片显示封面 | `true` |
 | 文章 | `show_post_cover` | 文章详情页显示封面大图 | `true` |
+| 文章 | `link_preview` | 外链悬停卡片开关 | `true` |
+| 文章 | `link_preview_endpoint` | 外链元数据接口，`{url}` 为链接占位符 | 插件默认接口 |
 | 文章 | `show_toc` / `show_progress` / `show_updated_time` / `show_visit` / `show_word_count` / `show_reading_time` / `show_prev_next` / `enable_comment` | 文章页开关 | `true` |
 | 博客 | `blog_page_size` | Blog 页每页文章数 | `6` |
 | 博客 | `blog_show_excerpt` / `blog_show_tags` | Blog 卡片摘要 / 标签 | `true` |
@@ -168,6 +171,7 @@ halo-theme-pure/
 - **搜索是前端实现**：一次性拉取 `search_size` 篇最近的标题与摘要做子串匹配，不分词、不检索正文；文章量大或需要全文检索时，建议改用 Halo 的搜索插件。
 - **RSS 入口依赖插件**：页脚与 `<head>` 中的订阅地址指向 `/rss.xml`，该地址由 Halo 的 RSS 插件（`plugin-feed`）提供，未安装时链接会 404；可在主题设置中关闭「显示 RSS 入口」。
 - **瞬间依赖插件**：`/moments` 由 `plugin-moments` 提供；未安装插件时该路由不存在，但不会影响其他页面。
+- **外链悬停卡片依赖插件**：需要安装并启用 [editor-hyperlink-card](https://github.com/halo-sigs/plugin-editor-hyperlink-card)；未安装时卡片自动不显示。若使用自定义 `link_preview_endpoint`，接口需返回 `title` / `description` / `icon` / `image` / `url`。
 - **目录、字数、阅读进度均由浏览器生成**，不影响 SEO，但关闭 JS 后不显示。
 - **未实现动态 OG 图**（Astro 版用 Satori 构建期生成）。
 - **评论依赖插件**：需安装并启用评论插件，`halo:comment` 才会渲染内容；单篇文章可在编辑页关闭评论。

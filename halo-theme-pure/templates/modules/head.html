@@ -32,6 +32,17 @@
     th:href="@{/rss.xml}"
     th:title="${site.title}"
   />
+  <link
+    rel="preconnect"
+    href="https://v1.hitokoto.cn"
+    crossorigin
+    th:if="${theme.config.home?.show_hitokoto != false}"
+  />
+  <link
+    rel="dns-prefetch"
+    href="//v1.hitokoto.cn"
+    th:if="${theme.config.home?.show_hitokoto != false}"
+  />
   <link rel="stylesheet" th:href="@{/assets/css/style.css}" />
   <link rel="canonical" th:if="${not #strings.isEmpty(canonicalUrl)}" th:href="${canonicalUrl}" />
   <link
@@ -75,6 +86,8 @@
       bgStyle: /*[[${theme.config.style?.background_style ?: 'paper'}]]*/ 'paper',
       bgEffect: /*[[${theme.config.style?.background_effect ?: 'petals'}]]*/ 'petals',
       bgDensity: /*[[${theme.config.style?.background_effect_density ?: 'medium'}]]*/ 'medium',
+      linkPreview: /*[[${theme.config.post?.link_preview != false}]]*/ true,
+      linkPreviewEndpoint: /*[[${theme.config.post?.link_preview_endpoint ?: '/apis/api.hyperlink.halo.run/v1alpha1/link-detail?url={url}'}]]*/ '/apis/api.hyperlink.halo.run/v1alpha1/link-detail?url={url}',
       copyLabel: /*[[${#messages.msg('post.copy')}]]*/ 'Copy',
       copiedLabel: /*[[${#messages.msg('post.copied')}]]*/ 'Copied'
     };

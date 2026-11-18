@@ -8,6 +8,76 @@
              blogPage=${#lists.isEmpty(blogPages) ? null : blogPages[0]},
              isProfile=${homeLayout == 'profile' or (homeLayout == 'auto' and blogPage != null)}"
   >
+    <script th:if="${theme.config.home?.show_hitokoto != false}">
+      (function () {
+        var key = "pure-hitokoto";
+        var cached = null;
+        try {
+          cached = JSON.parse(localStorage.getItem(key) || "null");
+        } catch (e) {
+          cached = null;
+        }
+        window.__PURE_HITOKOTO_CACHE__ = cached;
+
+        window.__PURE_HITOKOTO_RENDER__ = function (el, data) {
+          if (!el || !data || !data.text) return false;
+          var text = el.querySelector(".hero-hitokoto-text");
+          var source = el.querySelector(".hero-hitokoto-source");
+          if (text) text.textContent = "“" + data.text + "”";
+          if (source) source.textContent = data.from ? "—— " + data.from : "";
+          el.classList.add("is-ready");
+          el.hidden = false;
+          return true;
+        };
+
+        window.__PURE_HITOKOTO_FETCH__ = function () {
+          var controller =
+            typeof AbortController === "function"
+              ? new AbortController()
+              : null;
+          var timer = controller
+            ? window.setTimeout(function () {
+                controller.abort();
+              }, 5000)
+            : 0;
+
+          return fetch("https://v1.hitokoto.cn/?encode=json&charset=utf-8", {
+            credentials: "omit",
+            signal: controller ? controller.signal : undefined
+          })
+            .then(function (response) {
+              if (!response.ok) throw new Error("Bad response");
+              return response.json();
+            })
+            .then(function (data) {
+              if (!data || !data.hitokoto) {
+                throw new Error("Empty hitokoto");
+              }
+              var value = {
+                text: data.hitokoto,
+                from: data.from || "",
+                at: Date.now()
+              };
+              try {
+                localStorage.setItem(key, JSON.stringify(value));
+              } catch (e) {
+                /* ignore */
+              }
+              return value;
+            })
+            .catch(function () {
+              return null;
+            })
+            .then(function (value) {
+              if (timer) window.clearTimeout(timer);
+              return value;
+            });
+        };
+
+        window.__PURE_HITOKOTO__ = window.__PURE_HITOKOTO_FETCH__();
+      })();
+    </script>
+
     <div class="page-shell">
       <div class="page-glow" aria-hidden="true"></div>
       <header th:replace="~{modules/header :: header}"></header>
@@ -43,12 +113,26 @@
             class="hero-hitokoto"
             th:if="${theme.config.home?.show_hitokoto != false}"
             data-hitokoto
-            hidden
             th:attr="aria-label=#{home.hitokoto}"
           >
             <span class="hero-hitokoto-text"></span>
             <span class="hero-hitokoto-source"></span>
           </p>
+          <script th:if="${theme.config.home?.show_hitokoto != false}">
+            (function () {
+              var el = document.querySelector("[data-hitokoto]");
+              if (
+                el &&
+                window.__PURE_HITOKOTO_CACHE__ &&
+                window.__PURE_HITOKOTO_RENDER__
+              ) {
+                window.__PURE_HITOKOTO_RENDER__(
+                  el,
+                  window.__PURE_HITOKOTO_CACHE__
+                );
+              }
+            })();
+          </script>
 
           <div class="hero-labels">
             <span class="hero-label" th:if="${not #strings.isEmpty(heroLocation)}">
