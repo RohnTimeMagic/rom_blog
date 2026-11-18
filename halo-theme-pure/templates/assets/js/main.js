@@ -552,44 +552,330 @@
   var copiedLabel =
     (window.__PURE__ && window.__PURE__.copiedLabel) || "Copied";
 
+  // MingCute clipboard-line / file-check-line, matching Astro Theme Pure.
+  var copyIcon =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M15 2c.683 0 1.287.343 1.647.866l.085.134H18a2 2 0 0 1 1.995 1.85L20 5v12a5 5 0 0 1-4.783 4.995L15 22H6a2 2 0 0 1-1.995-1.85L4 20V5a2 2 0 0 1 1.85-1.995L6 3h1.268a2 2 0 0 1 1.563-.993L9 2zM7 5H6v15h9a3 3 0 0 0 3-3V5h-1a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2m5 9a1 1 0 0 1 .117 1.993L12 16H9a1 1 0 0 1-.117-1.993L9 14zm3-4a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2zm0-6H9v1h6z"/></svg>';
+  var copiedIcon =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M13.586 2A2 2 0 0 1 15 2.586L19.414 7A2 2 0 0 1 20 8.414V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM12 4H6v16h12V10h-4.5A1.5 1.5 0 0 1 12 8.5zm1.59 8.657a1 1 0 0 1 1.415 1.414l-3.111 3.112a1.1 1.1 0 0 1-1.556 0l-1.343-1.344a1 1 0 0 1 1.414-1.414l.707.707ZM14 4.414V8h3.586z"/></svg>';
+
+  var legacyCopy = function (value, done) {
+    var area = doc.createElement("textarea");
+    area.value = value;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-9999px";
+    doc.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = doc.execCommand("copy");
+    } catch (e) {
+      /* ignore */
+    }
+    area.remove();
+    if (ok) done();
+  };
+
   $$(".prose pre").forEach(function (pre) {
     if (pre.querySelector(".code-copy")) return;
 
     var button = doc.createElement("button");
     button.type = "button";
     button.className = "code-copy";
-    button.textContent = copyLabel;
-    button.addEventListener("click", function () {
-      var clone = pre.cloneNode(true);
-      var cloneButton = clone.querySelector(".code-copy");
-      if (cloneButton) cloneButton.remove();
-      var value = clone.textContent || "";
+    button.setAttribute("aria-label", copyLabel);
+    button.setAttribute("data-copied-label", copiedLabel);
+    button.innerHTML =
+      '<span class="code-copy-ready">' +
+      copyIcon +
+      '</span><span class="code-copy-success">' +
+      copiedIcon +
+      "</span>";
 
-      var done = function () {
-        button.textContent = copiedLabel;
-        window.setTimeout(function () {
-          button.textContent = copyLabel;
-        }, 1600);
-      };
+    var timer = null;
+    var done = function () {
+      button.classList.add("is-copied");
+      button.setAttribute("aria-label", copiedLabel);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        button.classList.remove("is-copied");
+        button.setAttribute("aria-label", copyLabel);
+      }, 2000);
+    };
+
+    button.addEventListener("click", function () {
+      var code = pre.querySelector("code");
+      var value = (code || pre).textContent || "";
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(value).then(done, function () {});
+        navigator.clipboard.writeText(value).then(done, function () {
+          legacyCopy(value, done);
+        });
       } else {
-        var area = doc.createElement("textarea");
-        area.value = value;
-        doc.body.appendChild(area);
-        area.select();
-        try {
-          doc.execCommand("copy");
-          done();
-        } catch (e) {
-          /* ignore */
-        }
-        area.remove();
+        legacyCopy(value, done);
       }
     });
     pre.appendChild(button);
   });
+
+  /* 背景特效 ------------------------------------------------------------- */
+  var bgEffect =
+    (window.__PURE__ && window.__PURE__.bgEffect) || "petals";
+
+  if (bgEffect === "petals" || bgEffect === "snow") {
+    var bgDensity =
+      (window.__PURE__ && window.__PURE__.bgDensity) || "medium";
+    var bgCounts = { low: 14, medium: 26, high: 42 };
+    var bgPalettes = {
+      petals: {
+        light: ["#c9a29b", "#d8b3a8", "#a8b497", "#b9c3a3", "#c9ae79", "#d5c0a4"],
+        dark: ["#a77f78", "#b28f85", "#7d8a70", "#8e9978", "#a2875b", "#8d7c68"]
+      },
+      snow: {
+        light: ["#a8b8c8", "#c3cedb"],
+        dark: ["#dbe6f2", "#c9d8e8"]
+      }
+    };
+
+    var bgLayer = doc.createElement("div");
+    bgLayer.className = "bg-fx";
+    bgLayer.setAttribute("aria-hidden", "true");
+
+    var bgCanvas = doc.createElement("canvas");
+    bgLayer.appendChild(bgCanvas);
+    doc.body.insertBefore(bgLayer, doc.body.firstChild);
+
+    var bgCtx = bgCanvas.getContext("2d");
+    if (bgCtx) {
+      var bgW = 0;
+      var bgH = 0;
+      var bgDpr = 1;
+      var bgParticles = [];
+      var bgRaf = 0;
+      var bgLast = 0;
+      var bgRunning = true;
+      var bgColors = bgPalettes[bgEffect].light;
+      var bgReduced = !!(
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+      var bgStill = bgReduced || root.getAttribute("data-motion") === "off";
+
+      var bgRand = function (min, max) {
+        return min + Math.random() * (max - min);
+      };
+
+      var bgResize = function () {
+        bgDpr = Math.min(2, window.devicePixelRatio || 1);
+        bgW = window.innerWidth;
+        bgH = Math.max(
+          window.innerHeight,
+          doc.documentElement ? doc.documentElement.clientHeight : 0
+        );
+
+        bgCanvas.width = Math.round(bgW * bgDpr);
+        bgCanvas.height = Math.round(bgH * bgDpr);
+        bgCanvas.style.width = bgW + "px";
+        bgCanvas.style.height = bgH + "px";
+        bgCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+
+        var count = bgCounts[bgDensity] || bgCounts.medium;
+        var area = (bgW * bgH) / (1440 * 900);
+        count = Math.round(count * Math.max(0.7, Math.min(1.5, area)));
+
+        bgParticles = [];
+        for (var i = 0; i < count; i++) {
+          var depth = bgRand(0.45, 1);
+          bgParticles.push({
+            x: Math.random() * bgW,
+            y: Math.random() * bgH,
+            size: bgRand(3.2, 8.5) * (bgEffect === "snow" ? 0.75 : 1),
+            colorIndex: Math.floor(Math.random() * 6),
+            rot: Math.random() * Math.PI * 2,
+            spin: bgRand(-0.18, 0.18),
+            vy: bgRand(6, 17) * depth,
+            sway: bgRand(4, 13),
+            phase: Math.random() * Math.PI * 2,
+            swaySpeed: bgRand(0.25, 0.8),
+            alpha: bgRand(0.32, 0.72),
+            shape:
+              bgEffect === "snow"
+                ? "snow"
+                : Math.random() < 0.25
+                  ? "flower"
+                  : Math.random() < 0.55
+                    ? "leaf"
+                    : "petal"
+          });
+        }
+
+        if (bgStill) {
+          bgRender();
+        }
+      };
+
+      var bgDrawParticle = function (p) {
+        bgCtx.save();
+        bgCtx.translate(p.x, p.y);
+        bgCtx.rotate(p.rot);
+        bgCtx.globalAlpha = p.alpha;
+        bgCtx.fillStyle = bgColors[p.colorIndex % bgColors.length];
+
+        if (p.shape === "snow") {
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+          bgCtx.fill();
+        } else if (p.shape === "leaf") {
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, -p.size);
+          bgCtx.quadraticCurveTo(p.size * 0.78, 0, 0, p.size);
+          bgCtx.quadraticCurveTo(-p.size * 0.78, 0, 0, -p.size);
+          bgCtx.fill();
+          bgCtx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+          bgCtx.lineWidth = 0.6;
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, -p.size * 0.78);
+          bgCtx.lineTo(0, p.size * 0.78);
+          bgCtx.stroke();
+        } else if (p.shape === "flower") {
+          for (var i = 0; i < 5; i++) {
+            bgCtx.save();
+            bgCtx.rotate((i * Math.PI * 2) / 5);
+            bgCtx.beginPath();
+            bgCtx.ellipse(
+              0,
+              -p.size * 0.52,
+              p.size * 0.34,
+              p.size * 0.48,
+              0,
+              0,
+              Math.PI * 2
+            );
+            bgCtx.fill();
+            bgCtx.restore();
+          }
+          bgCtx.fillStyle = "rgba(255, 250, 240, 0.72)";
+          bgCtx.beginPath();
+          bgCtx.arc(0, 0, p.size * 0.15, 0, Math.PI * 2);
+          bgCtx.fill();
+        } else {
+          bgCtx.beginPath();
+          bgCtx.ellipse(0, 0, p.size * 0.42, p.size, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+
+        bgCtx.restore();
+      };
+
+      var bgRender = function () {
+        bgColors =
+          bgPalettes[bgEffect][
+            root.getAttribute("data-scheme") === "dark" ? "dark" : "light"
+          ];
+        bgCtx.clearRect(0, 0, bgW, bgH);
+        for (var i = 0; i < bgParticles.length; i++) {
+          bgDrawParticle(bgParticles[i]);
+        }
+      };
+
+      var bgTick = function (now) {
+        if (!bgRunning) {
+          bgRaf = 0;
+          return;
+        }
+        var dt = bgLast ? Math.min(0.05, (now - bgLast) / 1000) : 0.016;
+        bgLast = now;
+        var t = now / 1000;
+
+        for (var i = 0; i < bgParticles.length; i++) {
+          var p = bgParticles[i];
+          p.y += p.vy * dt;
+          p.x += Math.sin(p.phase + t * p.swaySpeed) * p.sway * dt;
+          p.rot += p.spin * dt;
+
+          if (p.y > bgH + p.size * 2) {
+            p.y = -p.size * 2;
+            p.x = Math.random() * bgW;
+          }
+          if (p.x < -40) p.x = bgW + 40;
+          if (p.x > bgW + 40) p.x = -40;
+        }
+
+        bgRender();
+        bgRaf = window.requestAnimationFrame(bgTick);
+      };
+
+      var bgStart = function () {
+        if (!bgRunning || bgStill || bgRaf) return;
+        bgLast = 0;
+        bgRaf = window.requestAnimationFrame(bgTick);
+      };
+
+      var bgStop = function () {
+        if (!bgRaf) return;
+        window.cancelAnimationFrame(bgRaf);
+        bgRaf = 0;
+      };
+
+      bgResize();
+      bgStart();
+
+      if (window.matchMedia) {
+        var bgMotionQuery = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        );
+        var bgOnMotionChange = function () {
+          bgStill =
+            bgMotionQuery.matches ||
+            root.getAttribute("data-motion") === "off";
+          if (bgStill) {
+            bgStop();
+            bgRender();
+          } else {
+            bgStart();
+          }
+        };
+        if (bgMotionQuery.addEventListener) {
+          bgMotionQuery.addEventListener("change", bgOnMotionChange);
+        } else if (bgMotionQuery.addListener) {
+          bgMotionQuery.addListener(bgOnMotionChange);
+        }
+      }
+
+      var bgResizeTimer = 0;
+      window.addEventListener(
+        "resize",
+        function () {
+          window.clearTimeout(bgResizeTimer);
+          bgResizeTimer = window.setTimeout(function () {
+            bgStop();
+            bgResize();
+            bgStart();
+          }, 150);
+        },
+        { passive: true }
+      );
+
+      doc.addEventListener("visibilitychange", function () {
+        bgRunning = !doc.hidden;
+        if (doc.hidden) {
+          bgStop();
+        } else {
+          bgStart();
+        }
+      });
+
+      if (window.MutationObserver) {
+        new MutationObserver(function () {
+          if (bgStill) bgRender();
+        }).observe(root, {
+          attributes: true,
+          attributeFilter: ["data-scheme"]
+        });
+      }
+    } else {
+      bgLayer.remove();
+    }
+  }
 
   /* 首页一言 ------------------------------------------------------------- */
   var hitokoto = $("[data-hitokoto]");

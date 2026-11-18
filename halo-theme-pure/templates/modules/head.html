@@ -72,6 +72,9 @@
       radius: /*[[${radius}]]*/ 'large',
       searchSize: /*[[${theme.config.advanced?.search_size ?: 100}]]*/ 100,
       motion: /*[[${theme.config.style?.enable_animation != false}]]*/ true,
+      bgStyle: /*[[${theme.config.style?.background_style ?: 'paper'}]]*/ 'paper',
+      bgEffect: /*[[${theme.config.style?.background_effect ?: 'petals'}]]*/ 'petals',
+      bgDensity: /*[[${theme.config.style?.background_effect_density ?: 'medium'}]]*/ 'medium',
       copyLabel: /*[[${#messages.msg('post.copy')}]]*/ 'Copy',
       copiedLabel: /*[[${#messages.msg('post.copied')}]]*/ 'Copied'
     };
@@ -100,6 +103,8 @@
       root.setAttribute("data-theme-mode", mode);
       root.setAttribute("data-fonts", (window.__PURE__ && window.__PURE__.fonts) || "system");
       root.setAttribute("data-radius", (window.__PURE__ && window.__PURE__.radius) || "large");
+      root.setAttribute("data-bg", (window.__PURE__ && window.__PURE__.bgStyle) || "paper");
+      root.setAttribute("data-bg-effect", (window.__PURE__ && window.__PURE__.bgEffect) || "petals");
       root.setAttribute(
         "data-motion",
         window.__PURE__ && window.__PURE__.motion === false ? "off" : "on"

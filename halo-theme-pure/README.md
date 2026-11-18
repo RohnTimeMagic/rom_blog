@@ -11,6 +11,8 @@
 - 首页 About 区：支持 Markdown、简介行、更多链接，版式参考 Astro Pure
 - 首页教育经历 / 技能模块：按行解析 `|` 字段，纯文本渲染
 - Astro Pure 式文章列表与 Blog 卡片：可选封面、摘要、标签、渐隐封面；悬停时背景 / 文字过渡、箭头两段动画，整卡可点击
+- 背景样式：简洁冷白 / 纸质纹理 / 网格纸，纸质底带纤维与细噪点，深色模式自动切换暗色纸面
+- 背景特效：花瓣叶片 / 飘雪 Canvas 动效，可调密度，遵循「减少动态效果」并在标签页隐藏时暂停
 - 标签颜色：同一标签全站同色，未设置颜色时按名称稳定哈希取色
 - 左右箭头统一为 Astro Pure 式两段动画，支持键盘与减少动画
 - 返回顶部按钮：显示滚动百分比，支持平滑滚动与减少动画
@@ -64,6 +66,9 @@
 | 外观 | `font_canger_url` | 仓耳今楷字体文件或样式表地址（TTF/OTF/WOFF/WOFF2 / `@font-face` CSS） | 空（默认 CDN） |
 | 外观 | `content_width` | 内容宽度 64 / 70 / 76rem | `70rem` |
 | 外观 | `radius` | 圆角大小 | `large` |
+| 外观 | `background_style` | 背景样式：`default` / `paper` / `grid` | `paper` |
+| 外观 | `background_effect` | 背景特效：`none` / `petals` / `snow` | `petals` |
+| 外观 | `background_effect_density` | 特效密度：`low` / `medium` / `high` | `medium` |
 | 外观 | `enable_animation` | 过渡动画开关 | `true` |
 | 外观 | `show_back_to_top` | 显示返回顶部按钮 | `true` |
 | 首页 | `show_hero` | 是否显示 Hero | `true` |

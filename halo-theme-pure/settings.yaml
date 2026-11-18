@@ -70,6 +70,42 @@ spec:
               value: medium
             - label: 大
               value: large
+        - $formkit: select
+          name: background_style
+          label: 背景样式
+          value: paper
+          options:
+            - label: 简洁冷白（Astro Pure）
+              value: default
+            - label: 纸质纹理（推荐）
+              value: paper
+            - label: 网格纸
+              value: grid
+          help: 纸质纹理使用暖白底色、纤维与细噪点；网格纸在纸质底上叠加 24px 网格。深色模式下自动切换为暗色纸面。
+        - $formkit: select
+          name: background_effect
+          label: 背景特效
+          value: petals
+          options:
+            - label: 关闭
+              value: none
+            - label: 飘落花瓣 / 叶片
+              value: petals
+            - label: 飘雪
+              value: snow
+          help: 在页面背景上叠加一层轻量 Canvas 动效；会自动遵循系统的「减少动态效果」设置，并在标签页隐藏时暂停。
+        - $formkit: select
+          name: background_effect_density
+          label: 背景特效密度
+          value: medium
+          options:
+            - label: 稀疏
+              value: low
+            - label: 适中
+              value: medium
+            - label: 密集
+              value: high
+          help: 仅在背景特效开启时生效。
         - $formkit: switch
           name: enable_animation
           label: 启用过渡动画

@@ -7,13 +7,13 @@ spec:
   author:
     name: RohnTimeMagic
     website: https://github.com/RohnTimeMagic
-  description: 由 Astro Theme Pure 的视觉语言适配而来的 Halo 2.x 主题。居中 Hero、卡片式文章列表、标签侧栏、按年份归档，支持浅色 / 深色模式、自定义强调色与瞬间页面。
+  description: 由 Astro Theme Pure 的视觉语言适配而来的 Halo 2.x 主题。居中 Hero、卡片式文章列表、标签侧栏、按年份归档，支持浅色 / 深色模式、纸质纹理背景、飘落花瓣 / 飘雪特效、自定义强调色与瞬间页面。
   homepage: https://github.com/RohnTimeMagic/rom_blog
   repo: https://github.com/RohnTimeMagic/rom_blog
   issues: https://github.com/RohnTimeMagic/rom_blog/issues
   settingName: halo-theme-pure-setting
   configMapName: halo-theme-pure-configmap
-  version: 1.2.9
+  version: 1.3.0
   requires: ">=2.20.0"
   license:
     - name: "Apache-2.0"
