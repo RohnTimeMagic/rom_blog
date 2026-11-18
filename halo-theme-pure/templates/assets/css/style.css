@@ -2800,8 +2800,9 @@ html[data-fonts="canger"] {
 
 .home-about-title {
   margin: 0 0 1.25rem;
-  font-size: 1.5rem;
+  font-size: 1.875rem;
   font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
@@ -2893,9 +2894,17 @@ html[data-fonts="canger"] {
 
 .home-section-title {
   margin: 0 0 1.25rem;
-  font-size: 1.25rem;
+  font-size: 1.875rem;
   font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.01em;
+}
+
+@media (max-width: 640px) {
+  .home-about-title,
+  .home-section-title {
+    font-size: 1.5rem;
+  }
 }
 
 .home-education,
