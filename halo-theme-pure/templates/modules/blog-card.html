@@ -36,10 +36,11 @@
       ></p>
 
       <div class="blog-card-tags" th:if="${showTags and not #lists.isEmpty(post.tags)}">
-        <a
-          th:each="tag : ${post.tags}"
-          th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${null})}"
-        ></a>
+        <th:block th:each="tag : ${post.tags}">
+          <a
+            th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${null})}"
+          ></a>
+        </th:block>
       </div>
     </div>
   </article>

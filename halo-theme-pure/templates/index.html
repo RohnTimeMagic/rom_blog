@@ -246,7 +246,7 @@
                 </a>
               </div>
 
-              <div th:replace="~{modules/pagination :: pager(${posts}, '/')}"></div>
+              <div th:replace="~{modules/pagination :: pager(${posts}, ${null})}"></div>
             </section>
 
             <th:block th:if="${theme.config.advanced?.show_tag_sidebar != false}">

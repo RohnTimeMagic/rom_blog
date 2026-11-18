@@ -1,27 +1,55 @@
 <nav
-  th:fragment="pager(result, baseUrl)"
+  th:fragment="pager(result, queryBase)"
   class="pagination"
   th:if="${result != null and (result.hasPrevious() or result.hasNext())}"
 >
-  <a
-    class="pagination-link arrow-link"
-    th:if="${result.hasPrevious()}"
-    th:href="@{${baseUrl}(page=${result.page - 1})}"
-    rel="prev"
-  >
-    <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
-    <span th:text="#{common.prev}">上一页</span>
-  </a>
+  <!--
+    Halo 原生路由（首页 / 归档 / 标签 / 分类 / 作者 / 瞬间）使用
+    /page/2 这类路径分页，必须用 result.prevUrl / nextUrl。
+    只有自定义 Blog 页面（page_blog.html）没有 UrlContextListResult，
+    才用 queryBase 构造 /blog?page=2。
+  -->
+  <th:block th:if="${result.hasPrevious()}">
+    <a
+      class="pagination-link arrow-link"
+      th:if="${queryBase != null}"
+      th:href="@{${queryBase}(page=${result.page - 1})}"
+      rel="prev"
+    >
+      <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
+      <span th:text="#{common.prev}">上一页</span>
+    </a>
+    <a
+      class="pagination-link arrow-link"
+      th:if="${queryBase == null}"
+      th:href="@{${result.prevUrl}}"
+      rel="prev"
+    >
+      <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
+      <span th:text="#{common.prev}">上一页</span>
+    </a>
+  </th:block>
 
   <span class="pagination-info" th:text="|${result.page} / ${result.totalPages}|"></span>
 
-  <a
-    class="pagination-link arrow-link"
-    th:if="${result.hasNext()}"
-    th:href="@{${baseUrl}(page=${result.page + 1})}"
-    rel="next"
-  >
-    <span th:text="#{common.next}">下一页</span>
-    <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
-  </a>
+  <th:block th:if="${result.hasNext()}">
+    <a
+      class="pagination-link arrow-link"
+      th:if="${queryBase != null}"
+      th:href="@{${queryBase}(page=${result.page + 1})}"
+      rel="next"
+    >
+      <span th:text="#{common.next}">下一页</span>
+      <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+    </a>
+    <a
+      class="pagination-link arrow-link"
+      th:if="${queryBase == null}"
+      th:href="@{${result.nextUrl}}"
+      rel="next"
+    >
+      <span th:text="#{common.next}">下一页</span>
+      <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+    </a>
+  </th:block>
 </nav>

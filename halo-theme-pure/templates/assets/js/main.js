@@ -374,46 +374,104 @@
     });
 
     if (toc && tocList && headings.length >= 2) {
+      var tocItems = [];
+
       headings.forEach(function (heading, index) {
         if (!heading.id) heading.id = "heading-" + index;
+
+        var item = doc.createElement("div");
+        item.className = "toc-item";
+
+        var bar = doc.createElement("span");
+        bar.className = "toc-progress";
+        bar.setAttribute("aria-hidden", "true");
+
         var link = doc.createElement("a");
         link.href = "#" + heading.id;
         link.textContent = heading.textContent;
         link.setAttribute("data-level", heading.tagName === "H3" ? "3" : "2");
+        link.setAttribute("aria-label", heading.textContent);
         link.addEventListener("click", function (event) {
           event.preventDefault();
-          heading.scrollIntoView({ behavior: "smooth", block: "start" });
-          history.replaceState(null, "", "#" + heading.id);
+          var reduceMotion =
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          heading.scrollIntoView({
+            behavior: reduceMotion ? "auto" : "smooth",
+            block: "start"
+          });
+          history.pushState(null, "", "#" + heading.id);
         });
-        tocList.appendChild(link);
+
+        item.appendChild(bar);
+        item.appendChild(link);
+        tocList.appendChild(item);
+        tocItems.push({ heading: heading, link: link, bar: bar });
       });
+
       toc.hidden = false;
 
-      if ("IntersectionObserver" in window) {
-        var linkMap = {};
-        $$("a", tocList).forEach(function (link) {
-          linkMap[link.getAttribute("href").slice(1)] = link;
+      var tocTicking = false;
+      var updateToc = function () {
+        var viewportHeight = window.innerHeight;
+        var contentBottom = content.getBoundingClientRect().bottom;
+
+        tocItems.forEach(function (item, index) {
+          var headingTop = item.heading.getBoundingClientRect().top;
+          var nextItem = tocItems[index + 1];
+          var nextTop = nextItem
+            ? nextItem.heading.getBoundingClientRect().top
+            : contentBottom;
+          var rangeBottom = nextTop - item.heading.offsetHeight;
+          var inView = headingTop < viewportHeight && rangeBottom > 0;
+          var span = rangeBottom - headingTop;
+          var progress = span > 0 ? (viewportHeight - headingTop) / span : 1;
+          progress = Math.max(0, Math.min(1, progress));
+
+          item.link.classList.toggle("is-active", inView);
+          item.bar.classList.toggle("is-active", inView);
+          item.bar.classList.toggle("is-read", !inView && progress >= 1);
+          item.bar.style.height = progress * 90 + "%";
         });
 
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (!entry.isIntersecting) return;
-              var current = linkMap[entry.target.id];
-              if (!current) return;
-              $$("a", tocList).forEach(function (link) {
-                link.classList.remove("is-active");
-              });
-              current.classList.add("is-active");
-            });
-          },
-          { rootMargin: "-88px 0px -72% 0px", threshold: 0 }
-        );
-
-        headings.forEach(function (heading) {
-          observer.observe(heading);
+        tocItems.forEach(function (item, index) {
+          var prev = tocItems[index - 1];
+          var next = tocItems[index + 1];
+          var active = item.link.classList.contains("is-active");
+          item.link.classList.toggle(
+            "is-first-active",
+            active && (!prev || !prev.link.classList.contains("is-active"))
+          );
+          item.link.classList.toggle(
+            "is-last-active",
+            active && (!next || !next.link.classList.contains("is-active"))
+          );
         });
-      }
+
+        var activeLink = tocList.querySelector("a.is-active");
+        if (activeLink) {
+          var tocRect = toc.getBoundingClientRect();
+          var linkRect = activeLink.getBoundingClientRect();
+          if (linkRect.top < tocRect.top) {
+            toc.scrollTop -= tocRect.top - linkRect.top;
+          } else if (linkRect.bottom > tocRect.bottom) {
+            toc.scrollTop += linkRect.bottom - tocRect.bottom;
+          }
+        }
+      };
+
+      var onTocScroll = function () {
+        if (tocTicking) return;
+        tocTicking = true;
+        window.requestAnimationFrame(function () {
+          updateToc();
+          tocTicking = false;
+        });
+      };
+
+      updateToc();
+      window.addEventListener("scroll", onTocScroll, { passive: true });
+      window.addEventListener("resize", onTocScroll);
     }
 
     /* 字数与阅读时长 */
@@ -659,4 +717,18 @@
       });
     });
   }
+
+  /* 瞬间内容标签：按标签名稳定分配颜色（与 modules/tag.html 的 Java hash 一致） */
+  $$(".moment-content .tag").forEach(function (tag) {
+    if (tag.classList.contains("tag-pill")) return;
+    if (tag.className.indexOf("tag-color-") !== -1) return;
+    var label = (tag.textContent || "").trim();
+    if (!label) return;
+    var hash = 0;
+    for (var i = 0; i < label.length; i++) {
+      hash = (Math.imul(hash, 31) + label.charCodeAt(i)) | 0;
+    }
+    var index = ((hash % 12) + 12) % 12;
+    tag.classList.add("tag-color-" + index);
+  });
 })();

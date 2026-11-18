@@ -75,16 +75,6 @@
             </div>
 
             <footer class="moment-foot">
-              <div
-                class="moment-tag-list"
-                th:if="${moment.spec.tags != null and not #sets.isEmpty(moment.spec.tags)}"
-              >
-                <a
-                  th:each="tag : ${moment.spec.tags}"
-                  th:replace="~{modules/tag.html :: pill(${tag}, null, @{/moments(tag=${tag})}, ${null})}"
-                ></a>
-              </div>
-
               <div class="moment-stats">
                 <span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

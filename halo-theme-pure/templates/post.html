@@ -21,6 +21,27 @@
                      showUpdated=${theme.config.post?.show_updated_time != false and updatedDate != null and publishDate != null and updatedDate > publishDate}"
           >
             <header class="post-header">
+              <div
+                class="post-cover"
+                th:if="${theme.config.post?.show_post_cover != false and not #strings.isEmpty(post.spec.cover)}"
+              >
+                <img
+                  class="post-cover-blur"
+                  th:src="${post.spec.cover}"
+                  alt=""
+                  aria-hidden="true"
+                  loading="eager"
+                  decoding="async"
+                />
+                <img
+                  class="post-cover-image"
+                  th:src="${post.spec.cover}"
+                  th:alt="${post.spec.title}"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+
               <div class="post-meta">
                 <span class="meta-item" th:if="${pt != null}">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -72,15 +93,19 @@
 
               <h1 class="post-title" th:text="${post.spec.title}">标题</h1>
 
-              <blockquote class="post-excerpt" th:if="${not #strings.isEmpty(post.status.excerpt)}">
-                <q th:text="${post.status.excerpt}"></q>
+              <blockquote
+                class="post-excerpt"
+                th:if="${post.spec.excerpt != null and post.spec.excerpt.autoGenerate == false and not #strings.isEmpty(post.spec.excerpt.raw)}"
+              >
+                <q th:text="${post.spec.excerpt.raw}"></q>
               </blockquote>
 
               <div class="post-tags" th:if="${not #lists.isEmpty(post.tags)}">
-                <a
-                  th:each="tag : ${post.tags}"
-                  th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${null})}"
-                ></a>
+                <th:block th:each="tag : ${post.tags}">
+                  <a
+                    th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${null})}"
+                  ></a>
+                </th:block>
               </div>
 
               <div class="post-divider"></div>

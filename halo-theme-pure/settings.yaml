@@ -36,11 +36,18 @@ spec:
               value: rounded
             - label: 霞鹜文楷（LXGW WenKai）
               value: wenkai
+            - label: 仓耳今楷（CangEr JinKai）
+              value: canger
         - $formkit: text
           name: font_wenkai_url
           label: 霞鹜文楷样式表地址
           value: https://registry.npmmirror.com/lxgw-wenkai-webfont/1.7.0/files/style.css
           help: 仅在正文字体选择「霞鹜文楷」时加载；可替换为 jsDelivr 或自托管地址。
+        - $formkit: text
+          name: font_canger_url
+          label: 仓耳今楷样式表地址
+          placeholder: https://example.com/canger-jinkai.css
+          help: 仅在正文字体选择「仓耳今楷」时加载。留空使用默认 CDN（仓耳今楷02 W04，TTF 约 19MB）；也可直接填 TTF/OTF/WOFF/WOFF2 字体文件地址，或填包含 @font-face 的 CSS 地址。CDN 不可用时回退到系统字体。请以仓耳官方授权为准。
         - $formkit: select
           name: content_width
           label: 内容宽度
@@ -203,6 +210,11 @@ spec:
           name: show_cover
           label: 在文章列表 / Blog 卡片中显示封面
           value: true
+        - $formkit: switch
+          name: show_post_cover
+          label: 在文章详情页显示封面
+          value: true
+          help: 在文章标题上方显示封面大图，并带模糊背景。
         - $formkit: switch
           name: show_toc
           label: 显示文章目录

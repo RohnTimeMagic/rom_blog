@@ -10,14 +10,14 @@
 - 首页 / Blog 分离：`/` 个人主页、`/blog` 完整文章列表；首页模块可开关
 - 首页 About 区：支持 Markdown、简介行、更多链接，版式参考 Astro Pure
 - 首页教育经历 / 技能模块：按行解析 `|` 字段，纯文本渲染
-- Astro Pure 式文章列表与 Blog 卡片：可选封面、摘要、标签、渐隐封面、悬停箭头
+- Astro Pure 式文章列表与 Blog 卡片：可选封面、摘要、标签、渐隐封面；悬停时背景 / 文字过渡、箭头两段动画，整卡可点击
 - 标签颜色：同一标签全站同色，未设置颜色时按名称稳定哈希取色
 - 左右箭头统一为 Astro Pure 式两段动画，支持键盘与减少动画
 - 返回顶部按钮：显示滚动百分比，支持平滑滚动与减少动画
-- 文章页：前端目录、阅读进度条、更新时间、阅读量、字数、预计阅读时间、上一篇 / 下一篇
+- 文章页：封面大图（带模糊背景）、前端目录（阅读进度条 + 激活高亮）、阅读进度条、更新时间、阅读量、字数、预计阅读时间、上一篇 / 下一篇
 - 单篇评论开关：结合全局开关与 `post.spec.allowComment`
 - 标签侧栏、按年份归档、浅 / 深 / 跟随系统三态切换
-- 正文字体可选霞鹜文楷（LXGW WenKai），默认从 npmmirror 加载
+- 正文字体可选霞鹜文楷（LXGW WenKai）与仓耳今楷（CangEr JinKai）；霞鹜文楷默认从 npmmirror 加载，仓耳今楷默认从 jsDelivr 社区 CDN 加载，也可自托管
 - `⌘K` 本地搜索、图片灯箱、代码块一键复制
 - **瞬间**：内置 `moments.html` / `moment.html`，安装 `plugin-moments` 后可用
 - 评论扩展点 `<halo:comment>`、页脚注入 `<halo:footer>`
@@ -59,8 +59,9 @@
 | --- | --- | --- | --- |
 | 外观 | `color_scheme` | 跟随系统 / 浅色 / 深色 | `system` |
 | 外观 | `accent_color` | 强调色 | `#517E94` |
-| 外观 | `font_family` | 正文：系统无衬线 / 衬线 / 圆润 / 霞鹜文楷 | `system` |
+| 外观 | `font_family` | 正文：系统无衬线 / 衬线 / 圆润 / 霞鹜文楷 / 仓耳今楷 | `system` |
 | 外观 | `font_wenkai_url` | 霞鹜文楷样式表地址 | npmmirror |
+| 外观 | `font_canger_url` | 仓耳今楷字体文件或样式表地址（TTF/OTF/WOFF/WOFF2 / `@font-face` CSS） | 空（默认 CDN） |
 | 外观 | `content_width` | 内容宽度 64 / 70 / 76rem | `70rem` |
 | 外观 | `radius` | 圆角大小 | `large` |
 | 外观 | `enable_animation` | 过渡动画开关 | `true` |
@@ -76,6 +77,7 @@
 | 首页 | `show_home_education` / `home_education` | 教育经历 | `true` / 空 |
 | 首页 | `show_home_skills` / `home_skills` | 技能 | `true` / 空 |
 | 文章 | `show_cover` | 列表 / Blog 卡片显示封面 | `true` |
+| 文章 | `show_post_cover` | 文章详情页显示封面大图 | `true` |
 | 文章 | `show_toc` / `show_progress` / `show_updated_time` / `show_visit` / `show_word_count` / `show_reading_time` / `show_prev_next` / `enable_comment` | 文章页开关 | `true` |
 | 博客 | `blog_page_size` | Blog 页每页文章数 | `6` |
 | 博客 | `blog_show_excerpt` / `blog_show_tags` | Blog 卡片摘要 / 标签 | `true` |
@@ -93,8 +95,9 @@
 - [marked](https://github.com/markedjs/marked)（MIT）：About 区 Markdown 解析
 - [DOMPurify](https://github.com/cure53/DOMPurify)（Apache-2.0 / MPL-2.0）：About 区 HTML 清洗
 - [LXGW WenKai](https://github.com/lxgw/LxgwWenKai)（SIL OFL 1.1）：可选正文字体，通过 `font_wenkai_url` 加载
+- 仓耳今楷（CangEr JinKai）：免费字体（以官方授权为准），默认从 jsDelivr 社区仓库加载 `仓耳今楷02-W04.ttf`；也可自托管 `@font-face` CSS 并填入 `font_canger_url`
 
-以上资源均本地打包或按需加载，不依赖构建步骤；霞鹜文楷默认使用 npmmirror，可替换为 jsDelivr 或自托管地址。
+以上资源均本地打包或按需加载，不依赖构建步骤；霞鹜文楷默认使用 npmmirror，可替换为 jsDelivr 或自托管地址。仓耳今楷默认使用 jsDelivr 社区 CDN（TTF 约 19MB），生产环境建议自托管 WOFF2；使用前请以仓耳官方授权为准。
 
 ## Astro 到 Halo 的映射
 

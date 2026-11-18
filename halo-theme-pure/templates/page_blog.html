@@ -11,7 +11,7 @@
         <th:block
           th:with="blogPageSize=${theme.config.blog?.blog_page_size ?: 6},
                    pageParam=${param.page != null and not #lists.isEmpty(param.page) ? param.page[0] : null},
-                   currentPage=${pageParam != null and pageParam.matches('[0-9]+') ? #conversions.convert(pageParam, 'java.lang.Integer') : 1},
+                   currentPage=${pageParam != null and pageParam.matches('[0-9]{1,9}') ? #conversions.convert(pageParam, 'java.lang.Integer') : 1},
                    currentPage=${currentPage < 1 ? 1 : currentPage},
                    posts=${postFinder.list({ page: currentPage, size: blogPageSize })}"
         >

@@ -4,7 +4,10 @@
            width=${theme.config.style?.content_width ?: '70rem'},
            radius=${theme.config.style?.radius ?: 'large'},
            scheme=${theme.config.style?.color_scheme ?: 'system'},
-           fonts=${theme.config.style?.font_family ?: 'system'}"
+           fonts=${theme.config.style?.font_family ?: 'system'},
+           cangerUrl=${theme.config.style?.font_canger_url},
+           cangerIsFile=${not #strings.isEmpty(cangerUrl) and (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.ttf') or #strings.endsWith(#strings.toLowerCase(cangerUrl), '.otf') or #strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff') or #strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff2'))},
+           cangerFormat=${#strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff2') ? 'woff2' : (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff') ? 'woff' : (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.otf') ? 'opentype' : 'truetype'))}"
 >
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -36,6 +39,23 @@
     rel="stylesheet"
     th:href="${theme.config.style.font_wenkai_url}"
   />
+  <link
+    th:if="${fonts == 'canger' and not #strings.isEmpty(cangerUrl) and not cangerIsFile}"
+    rel="stylesheet"
+    th:href="${cangerUrl}"
+  />
+  <style
+    th:if="${fonts == 'canger' and cangerIsFile}"
+    th:text="|@font-face{font-family:'仓耳今楷02';src:url('${cangerUrl}') format('${cangerFormat}');font-weight:400;font-display:swap;}|"
+  ></style>
+  <style th:if="${fonts == 'canger' and #strings.isEmpty(cangerUrl)}">
+    @font-face {
+      font-family: "仓耳今楷02";
+      src: url("https://cdn.jsdelivr.net/gh/FlamieLin/TsangerJinKai@main/%E4%BB%93%E8%80%B3%E4%BB%8A%E6%A5%B702-W04.ttf") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+  </style>
 
   <!--
     Use th:text instead of th:inline="css": the CSS inliner escapes "#" and

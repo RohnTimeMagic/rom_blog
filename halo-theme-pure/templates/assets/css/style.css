@@ -167,6 +167,7 @@ button {
   flex-direction: column;
   width: 100%;
   max-width: var(--container);
+  min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   padding: 0 2.5rem;
@@ -792,17 +793,9 @@ html:not([data-theme-mode]) .icon-system {
 
 .post-card-tags a {
   padding: 0.15rem 0.55rem;
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--muted);
   font-size: 0.75rem;
-  color: var(--fg-muted);
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.post-card-tags a:hover {
-  color: var(--accent-ink);
-  border-color: var(--accent-ink);
 }
 
 .post-card-arrow {
@@ -1091,6 +1084,40 @@ html[data-scheme="dark"] .archive-year-label {
   margin: 1.5rem 0 2rem;
 }
 
+.post-cover {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.post-cover-image {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.post-cover-blur {
+  position: absolute;
+  top: 1rem;
+  inset-inline-end: -0.5rem;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius-lg) * 1.5);
+  opacity: 0.55;
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+html[data-scheme="dark"] .post-cover-blur {
+  opacity: 0.35;
+}
+
 .post-meta {
   display: flex;
   flex-wrap: wrap;
@@ -1141,17 +1168,9 @@ html[data-scheme="dark"] .archive-year-label {
 
 .post-tags a {
   padding: 0.15rem 0.55rem;
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--muted);
   font-size: 0.75rem;
-  color: var(--fg-muted);
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.post-tags a:hover {
-  color: var(--accent-ink);
-  border-color: var(--accent-ink);
 }
 
 .post-divider {
@@ -1190,42 +1209,82 @@ html[data-scheme="dark"] .archive-year-label {
 }
 
 .toc {
-  border-left: 1px solid var(--border);
-  padding-left: 1rem;
-  font-size: 0.8125rem;
+  max-height: calc(100vh - 8rem);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  font-size: 0.875rem;
 }
 
 .toc-title {
-  margin: 0 0 0.625rem;
-  font-size: 0.6875rem;
+  margin: 0 0 1rem;
+  font-size: 1rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--fg-subtle);
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.toc-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.toc-item {
+  position: relative;
+}
+
+.toc-progress {
+  position: absolute;
+  top: 5%;
+  left: 0;
+  width: 2px;
+  height: 0;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 0.3s var(--ease);
+}
+
+.toc-progress.is-active {
+  background: var(--accent-ink);
+}
+
+.toc-progress.is-read {
+  background: var(--border);
 }
 
 .toc-list a {
   display: block;
-  margin-left: -1px;
-  padding: 0.25rem 0 0.25rem 0.75rem;
-  border-left: 1px solid transparent;
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0;
   line-height: 1.5;
   color: var(--fg-muted);
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease),
+    border-radius 0.2s var(--ease);
 }
 
 .toc-list a[data-level="3"] {
-  padding-left: 1.5rem;
+  padding-left: 1.75rem;
   font-size: 0.78125rem;
 }
 
-.toc-list a:hover,
-.toc-list a.is-active {
-  color: var(--accent-ink);
+.toc-list a:hover {
+  color: var(--fg);
 }
 
 .toc-list a.is-active {
-  border-left-color: var(--accent-ink);
+  background: var(--muted);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.toc-list a.is-first-active {
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+}
+
+.toc-list a.is-last-active {
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
 }
 
 .post-footer {
@@ -1590,6 +1649,34 @@ html[data-scheme="dark"] .archive-year-label {
   border-radius: var(--radius-md);
 }
 
+/* The moments plugin renders tags as <a class="tag"> inside content.html. */
+.moment-content .tag {
+  --tag-bg: color-mix(in srgb, var(--tag-color, var(--fg-muted)) 20%, var(--bg));
+  --tag-border: color-mix(in srgb, var(--tag-color, var(--fg-muted)) 50%, var(--border));
+  --tag-fg: color-mix(in srgb, var(--tag-color, var(--fg-muted)) 60%, var(--fg));
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--tag-border);
+  border-radius: var(--radius-md);
+  background: var(--tag-bg);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--tag-fg);
+  text-decoration: none;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.moment-content .tag::before {
+  content: "#";
+}
+
+.moment-content .tag:hover {
+  background: color-mix(in srgb, var(--tag-color) 28%, var(--bg));
+  border-color: color-mix(in srgb, var(--tag-color) 70%, var(--border));
+  color: var(--tag-fg);
+}
+
 .moment-media {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
@@ -1639,6 +1726,7 @@ html[data-scheme="dark"] .archive-year-label {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-left: auto;
   font-size: 0.75rem;
   color: var(--fg-subtle);
 }
@@ -2238,10 +2326,18 @@ html[data-scheme="dark"] .archive-year-label {
 /* 字体 */
 :root {
   --font-wenkai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", var(--font-serif);
+  --font-canger: "仓耳今楷02 W04", "仓耳今楷02", "仓耳今楷01", "仓耳今楷03",
+    "仓耳今楷04", "仓耳今楷", "TsangerJinKai02 W04", "TsangerJinKai02",
+    "TsangerJinKai01", "TsangerJinKai03", "TsangerJinKai04", "TsangerJinKai",
+    "Kaiti SC", "STKaiti", "KaiTi", var(--font-serif);
 }
 
 html[data-fonts="wenkai"] {
   --font-body: var(--font-wenkai);
+}
+
+html[data-fonts="canger"] {
+  --font-body: var(--font-canger);
 }
 
 /* 左右箭头 ------------------------------------------------------------------ */
@@ -2645,12 +2741,22 @@ html[data-fonts="wenkai"] {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
-  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
 
 .blog-card-inner:hover,
 .blog-card-inner:focus-within {
-  border-color: var(--accent-ink);
+  background: var(--muted);
+}
+
+.blog-card-inner:hover .blog-card-title,
+.blog-card-inner:hover .blog-card-link,
+.blog-card-inner:hover .blog-card-body time,
+.blog-card-inner:focus-within .blog-card-title,
+.blog-card-inner:focus-within .blog-card-link,
+.blog-card-inner:focus-within .blog-card-body time {
+  color: var(--accent-ink);
 }
 
 .blog-card-inner.has-cover {
@@ -2700,6 +2806,13 @@ html[data-fonts="wenkai"] {
   color: inherit;
 }
 
+.blog-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .blog-card-link:hover {
   color: var(--accent-ink);
 }
@@ -2712,6 +2825,8 @@ html[data-fonts="wenkai"] {
 }
 
 .blog-card-tags {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -2727,6 +2842,7 @@ html[data-fonts="wenkai"] {
   justify-content: center;
   color: var(--fg-muted);
   pointer-events: none;
+  transition: color 0.2s var(--ease);
 }
 
 .blog-card-arrow .arrow-icon {
@@ -2735,9 +2851,29 @@ html[data-fonts="wenkai"] {
   color: inherit;
 }
 
-.blog-card-inner:hover .blog-card-arrow .arrow-icon,
-.blog-card-inner:focus-within .blog-card-arrow .arrow-icon {
+.blog-card-arrow .arrow-shaft {
+  transform: translateX(0.75rem) scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s var(--ease);
+}
+
+.blog-card-arrow .arrow-head {
+  transition: transform 0.3s var(--ease);
+}
+
+.blog-card-inner:hover .blog-card-arrow,
+.blog-card-inner:focus-within .blog-card-arrow {
   color: var(--accent-ink);
+}
+
+.blog-card-inner:hover .blog-card-arrow .arrow-shaft,
+.blog-card-inner:focus-within .blog-card-arrow .arrow-shaft {
+  transform: translateX(0.15rem) scaleX(1);
+}
+
+.blog-card-inner:hover .blog-card-arrow .arrow-head,
+.blog-card-inner:focus-within .blog-card-arrow .arrow-head {
+  transform: translateX(0.15rem);
 }
 
 @media (max-width: 768px) {
@@ -2759,42 +2895,24 @@ html[data-fonts="wenkai"] {
 
 .tag-pill {
   --tag-color: var(--fg-muted);
-  --tag-bg: color-mix(in srgb, var(--tag-color) 12%, var(--bg));
-  --tag-border: color-mix(in srgb, var(--tag-color) 35%, var(--border));
+  --tag-bg: color-mix(in srgb, var(--tag-color) 20%, var(--bg));
+  --tag-border: color-mix(in srgb, var(--tag-color) 50%, var(--border));
+  --tag-fg: color-mix(in srgb, var(--tag-color) 60%, var(--fg));
   background-color: var(--tag-bg);
   border-color: var(--tag-border);
-  color: var(--fg);
+  color: var(--tag-fg);
 }
 
 .tag-pill:hover,
 .tag-pill:focus-visible {
-  background-color: color-mix(in srgb, var(--tag-color) 20%, var(--bg));
-  border-color: color-mix(in srgb, var(--tag-color) 60%, var(--border));
-  color: var(--fg);
+  background-color: color-mix(in srgb, var(--tag-color) 28%, var(--bg));
+  border-color: color-mix(in srgb, var(--tag-color) 70%, var(--border));
+  color: var(--tag-fg);
 }
 
 .tag-pill em,
 .tag-pill sup {
   color: var(--fg-muted);
-}
-
-.post-card-tags a,
-.post-tags a {
-  --tag-color: var(--fg-muted);
-  --tag-bg: color-mix(in srgb, var(--tag-color) 12%, var(--bg));
-  --tag-border: color-mix(in srgb, var(--tag-color) 35%, var(--border));
-  background-color: var(--tag-bg);
-  border-color: var(--tag-border);
-  color: var(--fg);
-}
-
-.post-card-tags a:hover,
-.post-card-tags a:focus-visible,
-.post-tags a:hover,
-.post-tags a:focus-visible {
-  background-color: color-mix(in srgb, var(--tag-color) 20%, var(--bg));
-  border-color: color-mix(in srgb, var(--tag-color) 60%, var(--border));
-  color: var(--fg);
 }
 
 .tag-color-0 { --tag-color: #3B82F6; }
@@ -2829,11 +2947,14 @@ html[data-fonts="wenkai"] {
 @supports not (color: color-mix(in srgb, red, blue)) {
   .tag-pill,
   .post-card-tags a,
-  .post-tags a {
+  .post-tags a,
+  .moment-content .tag {
     --tag-bg: var(--muted);
     --tag-border: var(--border);
+    --tag-fg: var(--fg-muted);
     background-color: var(--tag-bg);
     border-color: var(--tag-border);
+    color: var(--tag-fg);
   }
 }
 

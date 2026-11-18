@@ -35,7 +35,7 @@
           <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
         </th:block>
 
-        <div th:replace="~{modules/pagination :: pager(${archives}, '/archives')}"></div>
+        <div th:replace="~{modules/pagination :: pager(${archives}, ${null})}"></div>
       </main>
 
       <footer th:replace="~{modules/footer :: footer}"></footer>

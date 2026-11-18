@@ -8,10 +8,11 @@
       <span th:text="#{common.tags}">标签</span>
     </h2>
     <div class="tag-cloud">
-      <a
-        th:each="tag : ${sidebarTags}"
-        th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${tag.postCount ?: 0})}"
-      ></a>
+      <th:block th:each="tag : ${sidebarTags}">
+        <a
+          th:replace="~{modules/tag.html :: pill(${tag.spec.displayName}, ${tag.spec.color}, ${tag.status.permalink}, ${tag.postCount ?: 0})}"
+        ></a>
+      </th:block>
     </div>
     <a class="sidebar-more arrow-link" th:href="@{/tags}">
       <span th:text="#{common.viewAll}">查看全部</span>

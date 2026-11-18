@@ -1,21 +1,29 @@
 <a
-  th:fragment="pill(label, color, href, count)"
+  th:fragment="pill(tagName, color, href, count)"
   class="tag-pill"
-  th:classappend="|tag-color-${(((label == null ? '' : label).hashCode() % 12) + 12) % 12}|"
-  th:style="${color != null and color.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')} ? '|--tag-color:' + color + ';' : null"
+  th:classappend="|tag-color-${(((tagName == null ? '' : tagName).hashCode() % 12) + 12) % 12}|"
+  th:style="${color != null
+    and color.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')
+    and not #strings.equalsIgnoreCase(color, '#ffffff')
+    and not #strings.equalsIgnoreCase(color, '#fff')
+    ? '--tag-color:' + color + ';' : null}"
   th:href="${href}"
 >
-  <span th:text="'#' + (label == null ? '' : label)"></span>
+  <span th:text="${'#' + (tagName ?: '')}"></span>
   <em th:if="${count != null}" th:text="${count}"></em>
 </a>
 
 <a
-  th:fragment="pill-active(label, color, href, count)"
+  th:fragment="pill-active(tagName, color, href, count)"
   class="tag-pill is-active"
-  th:classappend="|tag-color-${(((label == null ? '' : label).hashCode() % 12) + 12) % 12}|"
-  th:style="${color != null and color.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')} ? '|--tag-color:' + color + ';' : null"
+  th:classappend="|tag-color-${(((tagName == null ? '' : tagName).hashCode() % 12) + 12) % 12}|"
+  th:style="${color != null
+    and color.matches('^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$')
+    and not #strings.equalsIgnoreCase(color, '#ffffff')
+    and not #strings.equalsIgnoreCase(color, '#fff')
+    ? '--tag-color:' + color + ';' : null}"
   th:href="${href}"
 >
-  <span th:text="'#' + (label == null ? '' : label)"></span>
+  <span th:text="${'#' + (tagName ?: '')}"></span>
   <em th:if="${count != null}" th:text="${count}"></em>
 </a>
