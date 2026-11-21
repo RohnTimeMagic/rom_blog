@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html
   xmlns:th="http://www.thymeleaf.org"
-  th:attr="lang=${site.language ?: 'zh-CN'}"
+  th:attr="lang=${#locale.toLanguageTag()}"
   th:with="pageTitle=${title ?: #messages.msg('moments.title')}"
 >
   <head th:replace="~{modules/head :: head(title=${pageTitle + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
@@ -31,11 +31,11 @@
               <span
                 class="moment-avatar moment-avatar-fallback"
                 th:unless="${not #strings.isEmpty(moment.owner?.avatar)}"
-                th:text="${#strings.substring(moment.owner?.displayName ?: 'A', 0, 1)}"
+                th:text="${#strings.substring(moment.owner?.displayName ?: #messages.msg('moments.anonymous'), 0, 1)}"
               >A</span>
 
               <div class="moment-author">
-                <span class="moment-name" th:text="${moment.owner?.displayName ?: '匿名'}">匿名</span>
+                <span class="moment-name" th:text="${moment.owner?.displayName ?: #messages.msg('moments.anonymous')}">匿名</span>
                 <time class="moment-time" th:text="${#dates.format(momentTime, 'yyyy-MM-dd HH:mm')}"></time>
               </div>
             </header>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${#locale.toLanguageTag()}">
   <head th:replace="~{modules/head :: head(title=${post.spec.title + ' - ' + site.title}, description=${post.status.excerpt ?: (site.seo?.description ?: '')}, canonicalUrl=${null})}"></head>
   <body>
     <div class="page-shell">

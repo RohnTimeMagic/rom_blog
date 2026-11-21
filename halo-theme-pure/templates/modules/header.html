@@ -4,14 +4,18 @@
            blogSlug=${theme.config.home?.blog_page_slug ?: 'blog'},
            blogPages=${singlePageFinder.list(1, 100).items.?[spec.slug == #root.blogSlug and spec.template == 'page_blog.html']},
            blogPage=${#lists.isEmpty(blogPages) ? null : blogPages[0]},
-           isProfile=${homeLayout == 'profile' or (homeLayout == 'auto' and blogPage != null)}"
+           isProfile=${homeLayout == 'profile' or (homeLayout == 'auto' and blogPage != null)},
+           isZh=${#locale.language == 'zh'},
+           menuName=${isZh ? (theme.config.nav?.menu_zh ?: '') : (theme.config.nav?.menu_en ?: '')},
+           menuCandidates=${#strings.isEmpty(menuName) ? null : menuFinder.getByNames({menuName})},
+           menu=${menuCandidates != null and not #lists.isEmpty(menuCandidates) ? menuCandidates[0] : menuFinder.getPrimary()}"
 >
   <header class="site-header" data-header>
     <div class="header-inner">
       <a class="brand" th:href="@{/}" th:text="${site.title}">Pure</a>
 
       <nav class="site-nav" data-nav>
-        <th:block th:with="menu=${menuFinder.getPrimary()}">
+        <th:block>
           <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
             <div
               class="nav-item"
@@ -46,6 +50,16 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          class="language-toggle"
+          type="button"
+          data-language-toggle
+          th:if="${theme.config.nav?.show_language_toggle != false}"
+          th:attr="aria-label=${#messages.msg('nav.language')}, title=${#messages.msg('nav.language')}"
+        >
+          <span th:text="${isZh ? 'EN' : '中'}">EN</span>
+        </button>
+
         <button
           class="icon-button icon-button-plain"
           type="button"

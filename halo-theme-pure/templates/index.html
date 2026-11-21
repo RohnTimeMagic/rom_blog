@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${#locale.toLanguageTag()}">
   <head th:replace="~{modules/head :: head(title=${site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body
     th:with="homeLayout=${theme.config.home?.home_layout ?: 'auto'},
@@ -82,15 +82,15 @@
       <div class="page-glow" aria-hidden="true"></div>
       <header th:replace="~{modules/header :: header}"></header>
 
-      <main class="page-main">
+      <main class="page-main" th:with="isZh=${#locale.language == 'zh'}">
         <section
           class="hero"
           th:if="${theme.config.home?.show_hero != false}"
-          th:with="heroTitle=${not #strings.isEmpty(theme.config.home?.hero_title) ? theme.config.home.hero_title : site.title},
-                   heroSubtitle=${not #strings.isEmpty(theme.config.home?.hero_subtitle) ? theme.config.home.hero_subtitle : site.subtitle},
+          th:with="heroTitle=${isZh ? (theme.config.home?.hero_title ?: site.title) : (theme.config.home_en?.en_hero_title ?: theme.config.home?.hero_title ?: site.title)},
+                   heroSubtitle=${isZh ? (theme.config.home?.hero_subtitle ?: site.subtitle) : (theme.config.home_en?.en_hero_subtitle ?: theme.config.home?.hero_subtitle ?: site.subtitle)},
                    heroAvatar=${not #strings.isEmpty(theme.config.home?.hero_avatar) ? theme.config.home.hero_avatar : site.favicon},
-                   heroLocation=${theme.config.home?.hero_location},
-                   ctaText=${theme.config.home?.hero_cta_text},
+                   heroLocation=${isZh ? theme.config.home?.hero_location : (theme.config.home_en?.en_hero_location ?: theme.config.home?.hero_location)},
+                   ctaText=${isZh ? theme.config.home?.hero_cta_text : (theme.config.home_en?.en_hero_cta_text ?: theme.config.home?.hero_cta_text)},
                    ctaUrl=${not #strings.isEmpty(theme.config.home?.hero_cta_url) ? theme.config.home.hero_cta_url : '/archives'}"
         >
           <img
@@ -184,29 +184,36 @@
           </a>
         </section>
 
-        <section
-          class="home-about"
-          th:if="${theme.config.home?.show_home_about != false and (not #strings.isEmpty(theme.config.home?.home_about) or not #strings.isEmpty(theme.config.home?.home_about_tagline) or not #strings.isEmpty(theme.config.home?.home_about_more_url))}"
+        <th:block
+          th:with="aboutTitle=${isZh ? (theme.config.home?.home_about_title ?: #messages.msg('home.about')) : (theme.config.home_en?.en_home_about_title ?: #messages.msg('home.about'))},
+                   aboutTagline=${isZh ? theme.config.home?.home_about_tagline : (theme.config.home_en?.en_home_about_tagline ?: theme.config.home?.home_about_tagline)},
+                   aboutBody=${isZh ? theme.config.home?.home_about : (theme.config.home_en?.en_home_about ?: theme.config.home?.home_about)},
+                   aboutMoreText=${isZh ? (theme.config.home?.home_about_more_text ?: #messages.msg('home.aboutMore')) : (theme.config.home_en?.en_home_about_more_text ?: #messages.msg('home.aboutMore'))}"
         >
-          <h2 class="home-about-title" th:text="${not #strings.isEmpty(theme.config.home?.home_about_title) ? theme.config.home.home_about_title : #messages.msg('home.about')}">关于</h2>
-          <div class="home-about-main">
-            <p class="home-about-tagline" th:if="${not #strings.isEmpty(theme.config.home?.home_about_tagline)}" th:text="${theme.config.home.home_about_tagline}"></p>
-            <div
-              class="home-about-body prose"
-              th:if="${not #strings.isEmpty(theme.config.home?.home_about)}"
-              data-home-about
-              th:text="${theme.config.home.home_about}"
-            ></div>
-            <a
-              class="home-about-more"
-              th:if="${not #strings.isEmpty(theme.config.home?.home_about_more_url)}"
-              th:href="${theme.config.home.home_about_more_url}"
-            >
-              <span th:text="${not #strings.isEmpty(theme.config.home?.home_about_more_text) ? theme.config.home.home_about_more_text : #messages.msg('home.aboutMore')}">了解更多</span>
-              <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
-            </a>
-          </div>
-        </section>
+          <section
+            class="home-about"
+            th:if="${theme.config.home?.show_home_about != false and (not #strings.isEmpty(aboutBody) or not #strings.isEmpty(aboutTagline) or not #strings.isEmpty(theme.config.home?.home_about_more_url))}"
+          >
+            <h2 class="home-about-title" th:text="${aboutTitle}">关于</h2>
+            <div class="home-about-main">
+              <p class="home-about-tagline" th:if="${not #strings.isEmpty(aboutTagline)}" th:text="${aboutTagline}"></p>
+              <div
+                class="home-about-body prose"
+                th:if="${not #strings.isEmpty(aboutBody)}"
+                data-home-about
+                th:text="${aboutBody}"
+              ></div>
+              <a
+                class="home-about-more"
+                th:if="${not #strings.isEmpty(theme.config.home?.home_about_more_url)}"
+                th:href="${theme.config.home.home_about_more_url}"
+              >
+                <span th:text="${aboutMoreText}">了解更多</span>
+                <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+              </a>
+            </div>
+          </section>
+        </th:block>
 
         <th:block th:if="${isProfile}">
           <section
@@ -214,91 +221,101 @@
             th:if="${theme.config.home?.show_home_posts != false}"
             th:with="homePostsCount=${theme.config.home?.home_posts_count ?: 9},
                      latestPosts=${postFinder.list({ page: 1, size: homePostsCount })},
-                     moreText=${not #strings.isEmpty(theme.config.home?.home_posts_more_text) ? theme.config.home.home_posts_more_text : #messages.msg('home.morePosts')},
+                     moreText=${isZh ? (theme.config.home?.home_posts_more_text ?: #messages.msg('home.morePosts')) : (theme.config.home_en?.en_home_posts_more_text ?: #messages.msg('home.morePosts'))},
                      moreUrl=${not #strings.isEmpty(theme.config.home?.home_posts_more_url) ? theme.config.home.home_posts_more_url : (blogPage != null ? blogPage.status.permalink : '/archives')}"
           >
             <h1 class="section-title" th:text="#{home.latest}">最新文章</h1>
-            <ul class="post-list">
-              <th:block th:each="post : ${latestPosts.items}">
-                <li th:replace="~{modules/post-card :: row(${post})}"></li>
+            <div class="home-posts-main">
+              <ul class="post-list">
+                <th:block th:each="post : ${latestPosts.items}">
+                  <li th:replace="~{modules/post-card :: row(${post})}"></li>
+                </th:block>
+              </ul>
+              <th:block th:if="${#lists.isEmpty(latestPosts.items)}">
+                <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
               </th:block>
-            </ul>
-            <th:block th:if="${#lists.isEmpty(latestPosts.items)}">
-              <div th:replace="~{modules/post-card :: empty(${#messages.msg('common.empty')})}"></div>
-            </th:block>
-            <div class="blog-actions">
-              <a class="button-ahead arrow-link" th:href="@{${moreUrl}}">
-                <span th:text="${moreText}">更多文章</span>
-                <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
-              </a>
+              <div class="blog-actions">
+                <a class="button-ahead arrow-link" th:href="@{${moreUrl}}">
+                  <span th:text="${moreText}">更多文章</span>
+                  <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+                </a>
+              </div>
             </div>
           </section>
 
-          <section
-            class="home-education"
-            th:if="${theme.config.home?.show_home_education != false and not #strings.isEmpty(theme.config.home?.home_education)}"
+          <th:block
+            th:with="educationText=${isZh ? theme.config.home?.home_education : (theme.config.home_en?.en_home_education ?: theme.config.home?.home_education)}"
           >
-            <h2 class="home-section-title" th:text="#{home.education}">教育经历</h2>
-            <div class="home-education-list">
-              <th:block th:each="rawLine : ${theme.config.home.home_education.split('\n')}">
-                <th:block th:with="line=${rawLine.trim()}, fields=${line.split('[|]')}">
-                  <article
-                    class="home-education-card"
-                    th:if="${fields != null and fields.length >= 3 and not #strings.isEmpty(fields[0].trim())}"
-                    th:with="school=${fields[0].trim()},
-                             program=${fields[1].trim()},
-                             period=${fields[2].trim()},
-                             link=${fields.length > 3 and (#strings.startsWith(fields[3].trim(), '/') or #strings.startsWith(fields[3].trim(), 'http://') or #strings.startsWith(fields[3].trim(), 'https://')) ? fields[3].trim() : null}"
-                  >
-                    <a
-                      class="home-education-link"
-                      th:if="${link != null}"
-                      th:href="${link}"
-                      th:target="${#strings.startsWith(link, 'http://') or #strings.startsWith(link, 'https://')} ? '_blank' : null"
-                      th:rel="${#strings.startsWith(link, 'http://') or #strings.startsWith(link, 'https://')} ? 'noopener noreferrer' : null"
+            <section
+              class="home-education"
+              th:if="${theme.config.home?.show_home_education != false and not #strings.isEmpty(educationText)}"
+            >
+              <h2 class="home-section-title" th:text="#{home.education}">教育经历</h2>
+              <div class="home-education-list">
+                <th:block th:each="rawLine : ${educationText.split('\n')}">
+                  <th:block th:with="line=${rawLine.trim()}, fields=${line.split('[|]')}">
+                    <article
+                      class="home-education-card"
+                      th:if="${fields != null and fields.length >= 3 and not #strings.isEmpty(fields[0].trim())}"
+                      th:with="school=${fields[0].trim()},
+                               program=${fields[1].trim()},
+                               period=${fields[2].trim()},
+                               link=${fields.length > 3 and (#strings.startsWith(fields[3].trim(), '/') or #strings.startsWith(fields[3].trim(), 'http://') or #strings.startsWith(fields[3].trim(), 'https://')) ? fields[3].trim() : null}"
                     >
-                      <h3 th:text="${school}"></h3>
-                      <p th:text="${program}"></p>
-                      <p th:text="${period}"></p>
-                    </a>
-                    <th:block th:unless="${link != null}">
-                      <h3 th:text="${school}"></h3>
-                      <p th:text="${program}"></p>
-                      <p th:text="${period}"></p>
-                    </th:block>
-                  </article>
+                      <a
+                        class="home-education-link"
+                        th:if="${link != null}"
+                        th:href="${link}"
+                        th:target="${#strings.startsWith(link, 'http://') or #strings.startsWith(link, 'https://')} ? '_blank' : null"
+                        th:rel="${#strings.startsWith(link, 'http://') or #strings.startsWith(link, 'https://')} ? 'noopener noreferrer' : null"
+                      >
+                        <h3 th:text="${school}"></h3>
+                        <p th:text="${program}"></p>
+                        <p th:text="${period}"></p>
+                      </a>
+                      <th:block th:unless="${link != null}">
+                        <h3 th:text="${school}"></h3>
+                        <p th:text="${program}"></p>
+                        <p th:text="${period}"></p>
+                      </th:block>
+                    </article>
+                  </th:block>
                 </th:block>
-              </th:block>
-            </div>
-          </section>
+              </div>
+            </section>
+          </th:block>
 
-          <section
-            class="home-skills"
-            th:if="${theme.config.home?.show_home_skills != false and not #strings.isEmpty(theme.config.home?.home_skills)}"
+          <th:block
+            th:with="skillsText=${isZh ? theme.config.home?.home_skills : (theme.config.home_en?.en_home_skills ?: theme.config.home?.home_skills)}"
           >
-            <h2 class="home-section-title" th:text="#{home.skills}">技能</h2>
-            <div class="home-skills-list">
-              <th:block th:each="rawLine : ${theme.config.home.home_skills.split('\n')}">
-                <th:block th:with="line=${rawLine.trim()}, fields=${line.split('[|]')}">
-                  <div
-                    class="home-skill-group"
-                    th:if="${fields != null and fields.length >= 2 and not #strings.isEmpty(fields[0].trim())}"
-                    th:with="group=${fields[0].trim()}, items=${fields[1].split('[,，]')}"
-                  >
-                    <h3 th:text="${group}"></h3>
-                    <div class="home-skill-items">
-                      <span
-                        class="home-skill-item"
-                        th:each="item : ${items}"
-                        th:if="${not #strings.isEmpty(item.trim())}"
-                        th:text="${item.trim()}"
-                      ></span>
+            <section
+              class="home-skills"
+              th:if="${theme.config.home?.show_home_skills != false and not #strings.isEmpty(skillsText)}"
+            >
+              <h2 class="home-section-title" th:text="#{home.skills}">技能</h2>
+              <div class="home-skills-list">
+                <th:block th:each="rawLine : ${skillsText.split('\n')}">
+                  <th:block th:with="line=${rawLine.trim()}, fields=${line.split('[|]')}">
+                    <div
+                      class="home-skill-group"
+                      th:if="${fields != null and fields.length >= 2 and not #strings.isEmpty(fields[0].trim())}"
+                      th:with="group=${fields[0].trim()}, items=${fields[1].split('[,，]')}"
+                    >
+                      <h3 th:text="${group}"></h3>
+                      <div class="home-skill-items">
+                        <span
+                          class="home-skill-item"
+                          th:each="item : ${items}"
+                          th:if="${not #strings.isEmpty(item.trim())}"
+                          th:text="${item.trim()}"
+                        ></span>
+                      </div>
                     </div>
-                  </div>
+                  </th:block>
                 </th:block>
-              </th:block>
-            </div>
-          </section>
+              </div>
+            </section>
+          </th:block>
         </th:block>
 
         <th:block th:unless="${isProfile}">

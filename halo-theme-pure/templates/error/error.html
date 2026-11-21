@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${site.language ?: 'zh-CN'}">
-  <head th:replace="~{modules/head :: head(title=${'出错了 - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
+<html xmlns:th="http://www.thymeleaf.org" th:attr="lang=${#locale.toLanguageTag()}">
+  <head th:replace="~{modules/head :: head(title=${#messages.msg('error.server') + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body>
     <div class="page-shell">
       <header th:replace="~{modules/header :: header}"></header>
@@ -8,7 +8,7 @@
       <main class="page-main page-narrow">
         <div class="error-page">
           <p class="error-code" th:text="${error.status}">500</p>
-          <h1 th:text="${#strings.defaultString(error.title, '服务器开小差了')}">服务器开小差了</h1>
+          <h1 th:text="${not #strings.isEmpty(error.title) ? error.title : #messages.msg('error.server')}">服务器开小差了</h1>
           <p class="error-detail" th:if="${not #strings.isEmpty(error.detail)}" th:text="${error.detail}"></p>
           <a class="button" th:href="@{/}" th:text="#{common.backHome}">返回首页</a>
         </div>

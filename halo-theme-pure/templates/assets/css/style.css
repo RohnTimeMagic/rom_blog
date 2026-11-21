@@ -476,6 +476,30 @@ html[data-scheme="dark"] .site-header.is-stuck .header-inner {
   height: 1.125rem;
 }
 
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.language-toggle:hover,
+.language-toggle:focus-visible {
+  background: var(--muted);
+  color: var(--accent-ink);
+}
+
 /* Theme toggle: system / light / dark */
 .icon-system,
 .icon-sun,
@@ -2794,10 +2818,6 @@ html[data-fonts="canger"] {
   text-align: left;
 }
 
-.home-about-main {
-  max-width: 48rem;
-}
-
 .home-about-title {
   margin: 0 0 1.25rem;
   font-size: 1.875rem;
@@ -2867,29 +2887,6 @@ html[data-fonts="canger"] {
   color: var(--accent-ink);
 }
 
-@media (min-width: 900px) {
-  .home-about {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: 2rem;
-    align-items: start;
-  }
-
-  .home-about-title {
-    margin: 0;
-  }
-
-  .home-about-main {
-    max-width: none;
-  }
-}
-
-@media (max-width: 899px) {
-  .home-about-main {
-    max-width: none;
-  }
-}
-
 /* 首页教育经历 / 技能 ------------------------------------------------------- */
 
 .home-section-title {
@@ -2905,6 +2902,15 @@ html[data-fonts="canger"] {
   .home-section-title {
     font-size: 1.5rem;
   }
+}
+
+.home-posts {
+  max-width: var(--container);
+  margin: 0 auto 3.5rem;
+}
+
+.home-posts > .section-title {
+  margin: 0 0 1.25rem;
 }
 
 .home-education,
@@ -3003,6 +3009,31 @@ html[data-fonts="canger"] {
 }
 
 @media (min-width: 900px) {
+  .home-about,
+  .home-posts,
+  .home-education,
+  .home-skills {
+    display: grid;
+    grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .home-about-title,
+  .home-posts > .section-title,
+  .home-section-title {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .home-about-main,
+  .home-posts-main,
+  .home-education-list,
+  .home-skills-list {
+    grid-column: 2;
+    min-width: 0;
+  }
+
   .home-education-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

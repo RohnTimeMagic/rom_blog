@@ -239,6 +239,84 @@ spec:
             分组 | 技能1, 技能2
             Web | Vue.js, Nuxt.js, TypeScript
 
+    - group: home_en
+      label: 首页（英文）
+      formSchema:
+        - $formkit: text
+          name: en_hero_title
+          label: Hero 标题（英文）
+          placeholder: 留空回退中文 Hero 标题
+        - $formkit: textarea
+          name: en_hero_subtitle
+          label: Hero 副标题（英文）
+          rows: 3
+          placeholder: 留空回退中文 Hero 副标题
+        - $formkit: text
+          name: en_hero_location
+          label: 位置标签（英文）
+          placeholder: 例如：Hangzhou, China
+        - $formkit: text
+          name: en_hero_cta_text
+          label: Hero 按钮文字（英文）
+          placeholder: 留空回退中文按钮文字
+        - $formkit: text
+          name: en_home_about_title
+          label: About 标题（英文）
+          placeholder: 留空使用「About」
+        - $formkit: text
+          name: en_home_about_tagline
+          label: About 简介行（英文）
+          placeholder: 留空回退中文简介
+        - $formkit: textarea
+          name: en_home_about
+          label: About 正文（英文）
+          rows: 5
+          placeholder: 支持 Markdown；留空回退中文正文
+          help: 英文模式下优先使用；留空回退中文正文。
+        - $formkit: text
+          name: en_home_about_more_text
+          label: About 更多链接文字（英文）
+          placeholder: 留空使用「More about me」
+        - $formkit: text
+          name: en_home_posts_more_text
+          label: 更多文章按钮文字（英文）
+          placeholder: 留空使用「More posts」
+        - $formkit: textarea
+          name: en_home_education
+          label: 教育经历（英文）
+          rows: 4
+          placeholder: |
+            School | Degree/Program | Period | Link (optional)
+            Example University | Computer Science | 2018 - 2022 | https://example.edu
+          help: 格式与中文教育经历一致；留空回退中文内容。
+        - $formkit: textarea
+          name: en_home_skills
+          label: 技能（英文）
+          rows: 4
+          placeholder: |
+            Group | Skill 1, Skill 2
+            Web | Vue.js, Nuxt.js, TypeScript
+          help: 格式与中文技能一致；留空回退中文内容。
+
+    - group: nav
+      label: 导航
+      formSchema:
+        - $formkit: switch
+          name: show_language_toggle
+          label: 显示中英文切换按钮
+          value: true
+          help: 站点语言设为「简体中文」时默认显示中文；按钮可切换中英文。
+        - $formkit: text
+          name: menu_zh
+          label: 中文导航菜单标识
+          placeholder: 留空使用主菜单
+          help: 对应 Halo Console → 菜单 中的标识；留空使用主菜单。
+        - $formkit: text
+          name: menu_en
+          label: 英文导航菜单标识
+          placeholder: 例如：primary-en
+          help: 需先在 Halo Console → 菜单 中创建英文菜单；未填写或找不到时回退主菜单。
+
     - group: post
       label: 文章
       formSchema:

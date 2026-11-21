@@ -10,6 +10,7 @@
 - 首页 / Blog 分离：`/` 个人主页、`/blog` 完整文章列表；首页模块可开关
 - 首页 About 区：支持 Markdown、简介行、更多链接，版式参考 Astro Pure
 - 首页教育经历 / 技能模块：按行解析 `|` 字段，纯文本渲染
+- 中英文切换：右上角按钮写入 `language` Cookie，服务端渲染中文 / 英文界面；支持独立英文导航菜单与首页英文内容
 - Astro Pure 式文章列表与 Blog 卡片：可选封面、摘要、标签、渐隐封面；悬停时背景 / 文字过渡、箭头两段动画，整卡可点击
 - 背景样式：简洁冷白 / 纸质纹理 / 网格纸，纸质底带纤维与细噪点，深色模式自动切换暗色纸面
 - 背景特效：花瓣叶片 / 飘雪 Canvas 动效，可调密度，遵循「减少动态效果」并在标签页隐藏时暂停
@@ -52,9 +53,17 @@
 
 安装插件后，在 Console 的「瞬间」菜单发布内容，并在「菜单」中把「瞬间」指向 `/moments` 即可。
 
-## 站点语言
+## 站点语言与中英文切换
 
-主题的界面文案通过 Halo 的 i18n 机制读取站点语言。中文站点请在 **Console → 设置 → 站点 → 语言** 中选择「简体中文」；否则会出现导航为中文、归档 / 页脚为英文的混排（例如 `Archives`、`All rights reserved`）。
+主题的界面文案通过 Halo 的 i18n 机制读取当前访问语言，优先级为：`?language=` > `language` Cookie > 登录用户语言 > 站点语言。
+
+默认中文：在 **Console → 设置 → 站点 → 语言** 选择「简体中文」。右上角的 `EN / 中` 按钮可在中英文间切换（主题设置 → 导航可关闭），切换会写入 `language` Cookie；`<html lang>` 同步更新。
+
+英文导航：在 Console 的「菜单」中克隆并翻译一份英文菜单，然后在 **主题设置 → 导航 → 英文导航菜单标识** 填写其标识（如 `primary-en`）。未配置或找不到时回退主菜单。
+
+首页英文内容：**主题设置 → 首页（英文）** 可填写 Hero、About、教育经历、技能的英文版本；内容类字段留空时回退中文，标题与按钮类留空时使用英文默认文案。
+
+文章 / 页面正文、站点标题、菜单项等属于站点内容，不会自动翻译。
 
 ## 设置项
 
@@ -82,6 +91,10 @@
 | 首页 | `show_home_posts` / `home_posts_count` / `home_posts_more_text` / `home_posts_more_url` | 最新文章 | `true` / `9` / 空 |
 | 首页 | `show_home_education` / `home_education` | 教育经历 | `true` / 空 |
 | 首页 | `show_home_skills` / `home_skills` | 技能 | `true` / 空 |
+| 首页（英文） | `en_hero_title` / `en_hero_subtitle` / `en_hero_location` / `en_hero_cta_text` | 英文 Hero 内容 | 空 |
+| 首页（英文） | `en_home_about_title` / `en_home_about_tagline` / `en_home_about` / `en_home_about_more_text` | 英文 About 区 | 空 |
+| 首页（英文） | `en_home_posts_more_text` / `en_home_education` / `en_home_skills` | 英文更多文章、教育经历、技能 | 空 |
+| 导航 | `show_language_toggle` / `menu_zh` / `menu_en` | 语言按钮与按语言选择菜单 | `true` / 空 |
 | 文章 | `show_cover` | 列表 / Blog 卡片显示封面 | `true` |
 | 文章 | `show_post_cover` | 文章详情页显示封面大图 | `true` |
 | 文章 | `link_preview` | 外链悬停卡片开关 | `true` |

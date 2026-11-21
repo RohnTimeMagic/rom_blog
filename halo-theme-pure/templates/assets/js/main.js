@@ -103,6 +103,35 @@
     });
   }
 
+  /* 语言切换 ------------------------------------------------------------ */
+  var languageToggle = $("[data-language-toggle]");
+  if (languageToggle) {
+    languageToggle.addEventListener("click", function () {
+      var current = (root.getAttribute("lang") || "").toLowerCase();
+      var next = current.indexOf("zh") === 0 ? "en" : "zh-CN";
+      var url;
+
+      try {
+        url = new URL(window.location.href);
+        url.searchParams.set("language", next);
+      } catch (e) {
+        url = null;
+      }
+
+      document.cookie =
+        "language=" +
+        encodeURIComponent(next) +
+        "; Path=/; Max-Age=31536000; SameSite=Lax" +
+        (window.location.protocol === "https:" ? "; Secure" : "");
+
+      if (url) {
+        window.location.replace(url.toString());
+      } else {
+        window.location.reload();
+      }
+    });
+  }
+
   /* 搜索 ---------------------------------------------------------------- */
   var searchModal = $("[data-search-modal]");
   var searchInput = $("[data-search-input]");
