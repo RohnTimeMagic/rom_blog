@@ -193,7 +193,7 @@ halo-theme-pure/
 
 ## 兼容性
 
-- Halo `>= 2.20.0`（本地以 Halo 2.27.3 验证）
+- Halo `>= 2.27.0`（本地以 Halo 2.27.3 验证；按语言选菜单使用的 `menuFinder.getByNames` 为 2.27 新增）
 - 模板引擎：Thymeleaf（`th:*` 语法），模板后缀 `.html`
 - 无 Node.js 构建步骤，静态资源直接放在 `templates/assets/`
 

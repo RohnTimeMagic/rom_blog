@@ -15,37 +15,35 @@
       <a class="brand" th:href="@{/}" th:text="${site.title}">Pure</a>
 
       <nav class="site-nav" data-nav>
-        <th:block>
-          <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
-            <div
-              class="nav-item"
-              th:each="item : ${menu.menuItems}"
-              th:classappend="${not #lists.isEmpty(item.children)} ? 'has-children' : ''"
-            >
+        <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+          <div
+            class="nav-item"
+            th:each="item : ${menu.menuItems}"
+            th:classappend="${not #lists.isEmpty(item.children)} ? 'has-children' : ''"
+          >
+            <a
+              th:href="@{${item.status.href}}"
+              th:text="${item.status.displayName}"
+              th:target="${item.spec.target?.value}"
+            ></a>
+            <div class="nav-dropdown" th:if="${not #lists.isEmpty(item.children)}">
               <a
-                th:href="@{${item.status.href}}"
-                th:text="${item.status.displayName}"
-                th:target="${item.spec.target?.value}"
+                th:each="child : ${item.children}"
+                th:href="@{${child.status.href}}"
+                th:text="${child.status.displayName}"
+                th:target="${child.spec.target?.value}"
               ></a>
-              <div class="nav-dropdown" th:if="${not #lists.isEmpty(item.children)}">
-                <a
-                  th:each="child : ${item.children}"
-                  th:href="@{${child.status.href}}"
-                  th:text="${child.status.displayName}"
-                  th:target="${child.spec.target?.value}"
-                ></a>
-              </div>
             </div>
-          </th:block>
-          <th:block th:unless="${menu != null and not #lists.isEmpty(menu.menuItems)}">
-            <div class="nav-item"><a th:href="@{/}" th:text="#{nav.home}">首页</a></div>
-            <div class="nav-item" th:if="${isProfile and blogPage != null}">
-              <a th:href="@{${blogPage.status.permalink}}" th:text="#{nav.blog}">博客</a>
-            </div>
-            <div class="nav-item"><a th:href="@{/archives}" th:text="#{nav.archives}">归档</a></div>
-            <div class="nav-item"><a th:href="@{/tags}" th:text="#{nav.tags}">标签</a></div>
-            <div class="nav-item"><a th:href="@{/categories}" th:text="#{nav.categories}">分类</a></div>
-          </th:block>
+          </div>
+        </th:block>
+        <th:block th:unless="${menu != null and not #lists.isEmpty(menu.menuItems)}">
+          <div class="nav-item"><a th:href="@{/}" th:text="#{nav.home}">首页</a></div>
+          <div class="nav-item" th:if="${isProfile and blogPage != null}">
+            <a th:href="@{${blogPage.status.permalink}}" th:text="#{nav.blog}">博客</a>
+          </div>
+          <div class="nav-item"><a th:href="@{/archives}" th:text="#{nav.archives}">归档</a></div>
+          <div class="nav-item"><a th:href="@{/tags}" th:text="#{nav.tags}">标签</a></div>
+          <div class="nav-item"><a th:href="@{/categories}" th:text="#{nav.categories}">分类</a></div>
         </th:block>
       </nav>
 
