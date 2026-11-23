@@ -1434,12 +1434,23 @@
     var pagination = $(".pagination");
     var loadMoreBtn = $("[data-moment-load-more]");
     var loadMoreStatus = $("[data-moment-load-more-status]");
+    var loadMoreLabelEl = loadMoreBtn
+      ? $("[data-moment-load-more-label]", loadMoreBtn)
+      : null;
     var loadMoreWrap = loadMoreBtn
       ? loadMoreBtn.closest(".moment-load-more")
       : null;
-    var loadMoreLabel = loadMoreBtn ? loadMoreBtn.textContent : "";
+    var loadMoreLabel = loadMoreLabelEl ? loadMoreLabelEl.textContent : "";
+    var sentinel = $("[data-moment-sentinel]");
     var canLoadMore = !!(window.fetch && window.DOMParser);
     var nextMomentUrl = null;
+    var loadingMore = false;
+    var autoLoadPaused = false;
+    var autoLoadObserver = null;
+
+    if (loadMoreWrap && window.__PURE__ && window.__PURE__.motion === false) {
+      loadMoreWrap.classList.add("is-static");
+    }
 
     if (pagination) {
       var nextLink = $('a[rel="next"]', pagination);
@@ -1454,10 +1465,25 @@
       pagination.hidden = true;
     }
 
+    function setLoadMoreLoading(loading) {
+      if (!loadMoreBtn) return;
+      loadMoreBtn.classList.toggle("is-loading", loading);
+      if (loading) {
+        loadMoreBtn.setAttribute("aria-busy", "true");
+        if (loadMoreLabelEl) {
+          loadMoreLabelEl.textContent =
+            loadMoreBtn.getAttribute("data-loading-label") || "Loading…";
+        }
+      } else {
+        loadMoreBtn.removeAttribute("aria-busy");
+        if (loadMoreLabelEl) loadMoreLabelEl.textContent = loadMoreLabel;
+      }
+    }
+
     function finishMomentLoad() {
       if (!loadMoreBtn) return;
       var hadFocus = doc.activeElement === loadMoreBtn;
-      loadMoreBtn.removeAttribute("aria-busy");
+      setLoadMoreLoading(false);
       loadMoreBtn.hidden = true;
       if (loadMoreStatus) {
         loadMoreStatus.textContent =
@@ -1466,6 +1492,10 @@
         if (hadFocus && loadMoreStatus.focus) {
           loadMoreStatus.focus();
         }
+      }
+      if (autoLoadObserver) {
+        autoLoadObserver.disconnect();
+        autoLoadObserver = null;
       }
     }
 
@@ -1481,81 +1511,118 @@
       }
     }
 
+    function sentinelNearViewport() {
+      if (!sentinel) return false;
+      var rect = sentinel.getBoundingClientRect();
+      var viewport = window.innerHeight || doc.documentElement.clientHeight;
+      return rect.top <= viewport + 200;
+    }
+
+    function maybeAutoLoad() {
+      if (autoLoadPaused || loadingMore || !nextMomentUrl) return;
+      if (!sentinelNearViewport()) return;
+      loadMoreMoments();
+    }
+
+    function loadMoreMoments() {
+      if (loadingMore || !nextMomentUrl) return;
+      loadingMore = true;
+      loadMoreBtn.disabled = true;
+      setLoadMoreLoading(true);
+
+      fetch(momentFetchUrl(nextMomentUrl), { credentials: "same-origin" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        })
+        .then(function (html) {
+          var parsed = new DOMParser().parseFromString(html, "text/html");
+          var cards = $$(".moment-card", parsed);
+          var parsedNext = $('.pagination a[rel="next"]', parsed);
+          nextMomentUrl = parsedNext
+            ? parsedNext.getAttribute("href")
+            : null;
+
+          /* 按瞬间名称去重：翻页期间若新发布了内容，
+             偏移分页会重复返回上一页末尾的卡片。 */
+          var seen = {};
+          $$(".moment-card", momentWall).forEach(function (card) {
+            var key = card.getAttribute("data-moment-name");
+            if (key) seen[key] = true;
+          });
+
+          var appended = 0;
+          cards.forEach(function (card) {
+            var key = card.getAttribute("data-moment-name");
+            if (key && seen[key]) return;
+            seen[key] = true;
+
+            var imported = doc.importNode(card, true);
+            var column = shortestMomentColumn();
+            if (column) {
+              column.appendChild(imported);
+            } else {
+              momentWall.appendChild(imported);
+            }
+            appended++;
+          });
+
+          if (appended) {
+            colorMomentTags(momentWall);
+            formatRelativeTimes(momentWall);
+            bindZoomableImages(momentWall);
+            syncMomentExpand();
+          }
+
+          if (!nextMomentUrl) {
+            finishMomentLoad();
+          } else {
+            setLoadMoreLoading(false);
+            loadMoreBtn.disabled = false;
+            window.setTimeout(maybeAutoLoad, 80);
+          }
+        })
+        .catch(function () {
+          setLoadMoreLoading(false);
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.hidden = false;
+          if (loadMoreLabelEl) {
+            loadMoreLabelEl.textContent =
+              loadMoreBtn.getAttribute("data-error-label") || "Retry";
+          }
+          autoLoadPaused = true;
+        })
+        .then(function () {
+          loadingMore = false;
+        });
+    }
+
     if (loadMoreBtn) {
       if (useLoadMore) {
         if (loadMoreWrap) loadMoreWrap.hidden = false;
         loadMoreBtn.hidden = false;
+
+        loadMoreBtn.addEventListener("click", function () {
+          autoLoadPaused = false;
+          loadMoreMoments();
+        });
+
+        if (sentinel && typeof window.IntersectionObserver === "function") {
+          autoLoadObserver = new IntersectionObserver(
+            function (entries) {
+              for (var i = 0; i < entries.length; i++) {
+                if (entries[i].isIntersecting) {
+                  maybeAutoLoad();
+                  break;
+                }
+              }
+            },
+            { rootMargin: "0px 0px 200px 0px" }
+          );
+          autoLoadObserver.observe(sentinel);
+        }
       } else if (loadMoreWrap) {
         loadMoreWrap.hidden = true;
-      }
-
-      if (useLoadMore) {
-        loadMoreBtn.addEventListener("click", function () {
-          if (loadMoreBtn.disabled || !nextMomentUrl) return;
-          loadMoreBtn.disabled = true;
-          loadMoreBtn.setAttribute("aria-busy", "true");
-          loadMoreBtn.textContent =
-            loadMoreBtn.getAttribute("data-loading-label") || "Loading…";
-
-          fetch(momentFetchUrl(nextMomentUrl), { credentials: "same-origin" })
-            .then(function (response) {
-              if (!response.ok) throw new Error("HTTP " + response.status);
-              return response.text();
-            })
-            .then(function (html) {
-              var parsed = new DOMParser().parseFromString(html, "text/html");
-              var cards = $$(".moment-card", parsed);
-              var parsedNext = $('.pagination a[rel="next"]', parsed);
-              nextMomentUrl = parsedNext
-                ? parsedNext.getAttribute("href")
-                : null;
-
-              /* 按瞬间名称去重：翻页期间若新发布了内容，
-                 偏移分页会重复返回上一页末尾的卡片。 */
-              var seen = {};
-              $$(".moment-card", momentWall).forEach(function (card) {
-                var key = card.getAttribute("data-moment-name");
-                if (key) seen[key] = true;
-              });
-
-              var appended = 0;
-              cards.forEach(function (card) {
-                var key = card.getAttribute("data-moment-name");
-                if (key && seen[key]) return;
-                seen[key] = true;
-
-                var imported = doc.importNode(card, true);
-                var column = shortestMomentColumn();
-                if (column) {
-                  column.appendChild(imported);
-                } else {
-                  momentWall.appendChild(imported);
-                }
-                appended++;
-              });
-
-              if (appended) {
-                colorMomentTags(momentWall);
-                formatRelativeTimes(momentWall);
-                bindZoomableImages(momentWall);
-                syncMomentExpand();
-              }
-
-              if (!nextMomentUrl) {
-                finishMomentLoad();
-              } else {
-                loadMoreBtn.removeAttribute("aria-busy");
-                loadMoreBtn.disabled = false;
-                loadMoreBtn.textContent = loadMoreLabel;
-              }
-            })
-            .catch(function () {
-              loadMoreBtn.removeAttribute("aria-busy");
-              loadMoreBtn.disabled = false;
-              loadMoreBtn.textContent =
-                loadMoreBtn.getAttribute("data-error-label") || "Retry";
-            });
-        });
       }
     }
   }

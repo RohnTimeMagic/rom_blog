@@ -151,10 +151,13 @@
               data-moment-load-more
               hidden
               th:attr="data-loading-label=#{moments.loading}, data-no-more-label=#{moments.noMore}, data-error-label=#{moments.loadError}"
-              th:text="#{moments.loadMore}"
-            >加载更多</button>
+            >
+              <span class="moment-load-more-spinner" aria-hidden="true"></span>
+              <span data-moment-load-more-label th:text="#{moments.loadMore}">加载更多</span>
+            </button>
             <p class="moment-load-more-status" role="status" tabindex="-1" data-moment-load-more-status hidden></p>
           </div>
+          <div class="moment-sentinel" th:if="${isWall}" data-moment-sentinel aria-hidden="true"></div>
 
           <div th:replace="~{modules/pagination :: pager(${moments}, ${null})}"></div>
         </div>
