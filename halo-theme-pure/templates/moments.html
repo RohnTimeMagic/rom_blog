@@ -9,8 +9,8 @@
     <div class="page-shell">
       <header th:replace="~{modules/header :: header}"></header>
 
-      <main class="page-main">
-        <div class="page-narrow">
+      <main class="page-main" th:with="isWall=${theme.config.moments?.layout == 'wall'}">
+        <div class="page-narrow moments-page" th:classappend="${isWall} ? 'is-wall' : ''">
           <a class="back-button arrow-link" th:href="@{/}">
             <th:block th:replace="~{modules/icon.html :: arrow-left}"></th:block>
             <span th:text="#{post.back}">返回</span>
@@ -33,7 +33,11 @@
             </th:block>
           </nav>
 
-          <div class="moment-list">
+          <div
+            class="moment-list"
+            th:classappend="${isWall} ? 'is-wall' : ''"
+            th:attr="data-moment-wall=${isWall ? 'true' : null}"
+          >
             <article
               class="moment-card"
               th:each="moment : ${moments.items}"
@@ -56,7 +60,12 @@
 
                 <div class="moment-author">
                   <span class="moment-name" th:text="${moment.owner?.displayName ?: #messages.msg('moments.anonymous')}">匿名</span>
-                  <time class="moment-time" th:text="${#dates.format(momentTime, 'yyyy-MM-dd HH:mm')}"></time>
+                  <time
+                    class="moment-time"
+                    th:attr="datetime=${#temporals.formatISO(momentTime)}, data-timestamp=${momentTime.toEpochMilli()}, title=${#dates.format(momentTime, 'yyyy-MM-dd HH:mm')}"
+                    data-relative-time
+                    th:text="${#dates.format(momentTime, 'yyyy-MM-dd HH:mm')}"
+                  ></time>
                 </div>
 
                 <a class="moment-link arrow-link" th:href="@{/moments/{name}(name=${moment.metadata.name})}">
@@ -66,6 +75,17 @@
               </header>
 
               <div class="moment-content" th:utext="${content.html}"></div>
+
+              <button
+                class="moment-expand"
+                type="button"
+                data-moment-expand
+                th:if="${isWall}"
+                hidden
+                aria-expanded="false"
+                th:attr="data-expand-label=#{moments.expand}, data-collapse-label=#{moments.collapse}"
+                th:text="#{moments.expand}"
+              >显示全文</button>
 
               <div
                 class="moment-media"

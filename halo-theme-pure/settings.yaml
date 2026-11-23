@@ -391,6 +391,20 @@ spec:
           label: 显示文章标签
           value: true
 
+    - group: moments
+      label: 瞬间
+      formSchema:
+        - $formkit: radio
+          name: layout
+          label: 瞬间列表布局
+          value: list
+          options:
+            - label: 列表（单列）
+              value: list
+            - label: 卡片墙（瀑布流）
+              value: wall
+          help: 卡片墙在桌面三列、平板两列、手机单列，第一行显示最新三条；保留分页。
+
     - group: footer
       label: 页脚
       formSchema:

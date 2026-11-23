@@ -23,7 +23,7 @@
 - 标签侧栏、按年份归档、浅 / 深 / 跟随系统三态切换
 - 正文字体可选霞鹜文楷（LXGW WenKai）与仓耳今楷（CangEr JinKai）；霞鹜文楷默认从 npmmirror 加载，仓耳今楷默认从 jsDelivr 社区 CDN 加载，也可自托管
 - `⌘K` 本地搜索、图片灯箱、代码块一键复制
-- **瞬间**：内置 `moments.html` / `moment.html`，安装 `plugin-moments` 后可用
+- **瞬间**：内置 `moments.html` / `moment.html`，安装 `plugin-moments` 后可用；支持列表 / 卡片墙两种布局
 - 评论扩展点 `<halo:comment>`、页脚注入 `<halo:footer>`
 - 覆盖首页、Blog、文章、独立页面、归档、标签、分类、作者、瞬间、404 / 500
 
@@ -50,6 +50,8 @@
 
 - `templates/moments.html`：`/moments` 列表，支持标签筛选与分页
 - `templates/moment.html`：`/moments/{name}` 详情，支持图片 / 视频 / 音频、标签、点赞数与评论
+
+主题设置 → **瞬间** → **瞬间列表布局** 可选「列表」或「卡片墙」：卡片墙在桌面三列、平板两列、手机单列，第一行显示最新三条；正文超过五行显示「显示全文」，时间显示为相对时间（30 天内）。两种布局都保留分页。
 
 安装插件后，在 Console 的「瞬间」菜单发布内容，并在「菜单」中把「瞬间」指向 `/moments` 即可。
 
@@ -102,6 +104,7 @@
 | 文章 | `show_toc` / `show_progress` / `show_updated_time` / `show_visit` / `show_word_count` / `show_reading_time` / `show_prev_next` / `enable_comment` | 文章页开关 | `true` |
 | 博客 | `blog_page_size` | Blog 页每页文章数 | `6` |
 | 博客 | `blog_show_excerpt` / `blog_show_tags` | Blog 卡片摘要 / 标签 | `true` |
+| 瞬间 | `layout` | 瞬间列表布局：列表 / 卡片墙（瀑布流） | `list` |
 | 页脚 | `copyright` / `since_year` | 版权名称与起始年份 | 空 / `2024` |
 | 页脚 | `icp_text` / `police_text` | 备案号 | 空 |
 | 页脚 | `social_github` / `social_email` / `show_rss` / `show_powered_by` | 页脚入口 | 空 / `true` |

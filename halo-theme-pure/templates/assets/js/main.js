@@ -1331,4 +1331,124 @@
     var index = ((hash % 12) + 12) % 12;
     tag.classList.add("tag-color-" + index);
   });
+
+  /* 瞬间：卡片墙（最短列分配，第一行保持最新三条） --------------------- */
+  var momentWall = $("[data-moment-wall]");
+  if (momentWall) {
+    var wallColumnCount = 0;
+
+    function momentWallColumns() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 640) return 2;
+      return 1;
+    }
+
+    function syncMomentExpand() {
+      $$("[data-moment-expand]", momentWall).forEach(function (btn) {
+        var card = btn.closest(".moment-card");
+        var content = card ? $(".moment-content", card) : null;
+        if (!content) return;
+        if (content.classList.contains("is-expanded")) {
+          btn.hidden = false;
+          return;
+        }
+        btn.hidden = content.scrollHeight <= content.clientHeight + 1;
+      });
+    }
+
+    function layoutMomentWall() {
+      var count = momentWallColumns();
+      if (count === wallColumnCount) return;
+      wallColumnCount = count;
+
+      var cards = $$(".moment-card", momentWall);
+      $$(".moment-column", momentWall).forEach(function (col) {
+        col.remove();
+      });
+
+      var columns = [];
+      for (var i = 0; i < count; i++) {
+        var col = doc.createElement("div");
+        col.className = "moment-column";
+        momentWall.appendChild(col);
+        columns.push(col);
+      }
+
+      cards.forEach(function (card) {
+        var target = columns[0];
+        for (var j = 1; j < columns.length; j++) {
+          if (columns[j].offsetHeight < target.offsetHeight) {
+            target = columns[j];
+          }
+        }
+        target.appendChild(card);
+      });
+
+      momentWall.classList.add("is-laid-out");
+      syncMomentExpand();
+    }
+
+    layoutMomentWall();
+
+    var momentWallTimer = null;
+    window.addEventListener("resize", function () {
+      if (momentWallTimer) window.clearTimeout(momentWallTimer);
+      momentWallTimer = window.setTimeout(layoutMomentWall, 150);
+    });
+
+    momentWall.addEventListener("click", function (event) {
+      var target = event.target;
+      var btn = target && target.closest ? target.closest("[data-moment-expand]") : null;
+      if (!btn) return;
+      var card = btn.closest(".moment-card");
+      var content = card ? $(".moment-content", card) : null;
+      if (!content) return;
+      var expanded = content.classList.toggle("is-expanded");
+      btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      btn.textContent = expanded
+        ? btn.getAttribute("data-collapse-label")
+        : btn.getAttribute("data-expand-label");
+    });
+  }
+
+  /* 瞬间：相对时间（跟随页面语言，30 天内显示相对时间） ----------------- */
+  (function () {
+    var timeNodes = $$("time[data-relative-time]");
+    if (!timeNodes.length || !window.Intl || !window.Intl.RelativeTimeFormat) {
+      return;
+    }
+    var formatter;
+    try {
+      formatter = new Intl.RelativeTimeFormat(
+        root.getAttribute("lang") || "zh-CN",
+        { numeric: "auto" }
+      );
+    } catch (e) {
+      return;
+    }
+    var units = [
+      ["day", 86400000],
+      ["hour", 3600000],
+      ["minute", 60000],
+      ["second", 1000]
+    ];
+    timeNodes.forEach(function (el) {
+      var stamp = Number(el.getAttribute("data-timestamp"));
+      if (!stamp) {
+        stamp = Date.parse(el.getAttribute("datetime") || "");
+      }
+      if (!stamp) return;
+      var diff = stamp - Date.now();
+      var abs = Math.abs(diff);
+      if (abs >= 30 * 86400000) return;
+      for (var i = 0; i < units.length; i++) {
+        var unit = units[i][0];
+        var size = units[i][1];
+        if (abs >= size || unit === "second") {
+          el.textContent = formatter.format(Math.round(diff / size), unit);
+          break;
+        }
+      }
+    });
+  })();
 })();
