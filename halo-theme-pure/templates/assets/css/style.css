@@ -2185,7 +2185,8 @@ html[data-scheme="dark"] .post-cover-blur {
 }
 
 .moment-stats span,
-.moment-stats a {
+.moment-stats a,
+.moment-stats button {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -2194,6 +2195,62 @@ html[data-scheme="dark"] .post-cover-blur {
 .moment-stats svg {
   width: 0.875rem;
   height: 0.875rem;
+}
+
+.moment-like {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+
+.moment-like:hover,
+.moment-like:focus-visible {
+  color: var(--accent-ink);
+}
+
+.moment-like:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.moment-like.is-liked {
+  color: var(--accent-ink);
+}
+
+.moment-like.is-liked:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.moment-like.is-liked svg,
+.moment-like.is-liked svg path {
+  fill: currentColor;
+}
+
+.moment-like.is-liked svg {
+  animation: moment-like-pop 0.25s var(--ease);
+}
+
+@keyframes moment-like-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment-like.is-liked svg {
+    animation: none;
+  }
 }
 
 .moment-detail {

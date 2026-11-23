@@ -1567,12 +1567,13 @@
             appended++;
           });
 
-          if (appended) {
-            colorMomentTags(momentWall);
-            formatRelativeTimes(momentWall);
-            bindZoomableImages(momentWall);
-            syncMomentExpand();
-          }
+            if (appended) {
+              colorMomentTags(momentWall);
+              formatRelativeTimes(momentWall);
+              bindZoomableImages(momentWall);
+              syncMomentExpand();
+              syncMomentLikes(momentWall);
+            }
 
           if (!nextMomentUrl) {
             finishMomentLoad();
@@ -1626,6 +1627,85 @@
       }
     }
   }
+
+  /* 瞬间：点赞（一次性，localStorage 记忆） ----------------------------- */
+  function momentLikeLabel(btn, liked) {
+    return liked
+      ? btn.getAttribute("data-liked-label") || "Liked"
+      : btn.getAttribute("data-like-label") || "Like";
+  }
+
+  function syncMomentLikes(scope) {
+    $$("[data-moment-like]", scope || doc).forEach(function (btn) {
+      var name = btn.getAttribute("data-moment-name");
+      if (!name) return;
+      var liked = false;
+      try {
+        liked =
+          window.localStorage.getItem("pure:moment-liked:" + name) === "1";
+      } catch (e) {
+        /* ignore */
+      }
+      btn.classList.toggle("is-liked", liked);
+      btn.setAttribute("aria-pressed", liked ? "true" : "false");
+      btn.disabled = liked;
+      var label = momentLikeLabel(btn, liked);
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+    });
+  }
+
+  syncMomentLikes(doc);
+
+  doc.addEventListener("click", function (event) {
+    var target = event.target;
+    var btn =
+      target && target.closest ? target.closest("[data-moment-like]") : null;
+    if (!btn || btn.disabled) return;
+
+    var name = btn.getAttribute("data-moment-name");
+    if (!name) return;
+
+    var countEl = $("[data-moment-like-count]", btn);
+    var count = countEl ? parseInt(countEl.textContent, 10) || 0 : 0;
+
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+
+    fetch("/apis/api.halo.run/v1alpha1/trackers/upvote", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        group: "moment.halo.run",
+        plural: "moments",
+        name: name,
+      }),
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+      })
+      .then(function () {
+        if (countEl) countEl.textContent = String(count + 1);
+        btn.classList.add("is-liked");
+        btn.setAttribute("aria-pressed", "true");
+        var label = momentLikeLabel(btn, true);
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
+        try {
+          window.localStorage.setItem("pure:moment-liked:" + name, "1");
+        } catch (e) {
+          /* ignore */
+        }
+      })
+      .catch(function () {
+        /* 失败恢复可点击，保持未赞状态 */
+        btn.disabled = false;
+      })
+      .then(function () {
+        btn.removeAttribute("aria-busy");
+      });
+  });
 
   /* 瞬间：相对时间（跟随页面语言，30 天内显示相对时间） ----------------- */
   function formatRelativeTimes(scope) {

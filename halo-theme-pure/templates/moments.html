@@ -123,12 +123,18 @@
 
               <footer class="moment-foot">
                 <div class="moment-stats">
-                  <span>
+                  <button
+                    class="moment-like"
+                    type="button"
+                    data-moment-like
+                    aria-pressed="false"
+                    th:attr="data-moment-name=${moment.metadata.name}, data-like-label=#{moments.like}, data-liked-label=#{moments.liked}, aria-label=#{moments.like}, title=#{moments.like}"
+                  >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"></path>
                     </svg>
-                    <span th:text="${moment.stats?.upvote ?: 0}">0</span>
-                  </span>
+                    <span data-moment-like-count th:text="${moment.stats?.upvote ?: 0}">0</span>
+                  </button>
                   <a th:href="@{/moments/{name}(name=${moment.metadata.name})}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 12a8 8 0 0 1-8 8H6l-3 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"></path>
