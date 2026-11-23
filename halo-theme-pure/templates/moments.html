@@ -41,6 +41,7 @@
             <article
               class="moment-card"
               th:each="moment : ${moments.items}"
+              th:attr="data-moment-name=${moment.metadata.name}"
               th:with="content=${moment.spec.content},
                        momentTime=${moment.spec.releaseTime ?: moment.metadata.creationTimestamp}"
             >
@@ -142,6 +143,18 @@
           <th:block th:if="${#lists.isEmpty(moments.items)}">
             <div th:replace="~{modules/post-card :: empty(${#messages.msg('moments.empty')})}"></div>
           </th:block>
+
+          <div class="moment-load-more" th:if="${isWall}" hidden>
+            <button
+              class="moment-load-more-button"
+              type="button"
+              data-moment-load-more
+              hidden
+              th:attr="data-loading-label=#{moments.loading}, data-no-more-label=#{moments.noMore}, data-error-label=#{moments.loadError}"
+              th:text="#{moments.loadMore}"
+            >加载更多</button>
+            <p class="moment-load-more-status" role="status" tabindex="-1" data-moment-load-more-status hidden></p>
+          </div>
 
           <div th:replace="~{modules/pagination :: pager(${moments}, ${null})}"></div>
         </div>

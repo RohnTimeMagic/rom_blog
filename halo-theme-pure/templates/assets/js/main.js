@@ -532,48 +532,52 @@
   }
 
   /* 图片灯箱 ------------------------------------------------------------- */
-  var zoomable = [];
-  $$("img[data-zoomable]").forEach(function (img) {
-    zoomable.push(img);
-  });
-  $$(".prose img").forEach(function (img) {
-    if (zoomable.indexOf(img) === -1) zoomable.push(img);
-  });
-
-  zoomable.forEach(function (img) {
-    if (img.hasAttribute("data-lightbox-bound")) return;
-    img.setAttribute("data-lightbox-bound", "true");
-    img.style.cursor = "zoom-in";
-    img.addEventListener("click", function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      var overlay = doc.createElement("div");
-      overlay.className = "lightbox";
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-
-      var big = doc.createElement("img");
-      big.src = img.currentSrc || img.src;
-      big.alt = img.alt || "";
-      overlay.appendChild(big);
-
-      var onKey = null;
-      var close = function () {
-        overlay.remove();
-        doc.body.style.overflow = "";
-        if (onKey) doc.removeEventListener("keydown", onKey);
-      };
-      onKey = function (e) {
-        if (e.key === "Escape") close();
-      };
-
-      overlay.addEventListener("click", close);
-      doc.addEventListener("keydown", onKey);
-      doc.body.appendChild(overlay);
-      doc.body.style.overflow = "hidden";
+  function bindZoomableImages(scope) {
+    var zoomable = [];
+    $$("img[data-zoomable]", scope || doc).forEach(function (img) {
+      zoomable.push(img);
     });
-  });
+    $$(".prose img", scope || doc).forEach(function (img) {
+      if (zoomable.indexOf(img) === -1) zoomable.push(img);
+    });
+
+    zoomable.forEach(function (img) {
+      if (img.hasAttribute("data-lightbox-bound")) return;
+      img.setAttribute("data-lightbox-bound", "true");
+      img.style.cursor = "zoom-in";
+      img.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        var overlay = doc.createElement("div");
+        overlay.className = "lightbox";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+
+        var big = doc.createElement("img");
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt || "";
+        overlay.appendChild(big);
+
+        var onKey = null;
+        var close = function () {
+          overlay.remove();
+          doc.body.style.overflow = "";
+          if (onKey) doc.removeEventListener("keydown", onKey);
+        };
+        onKey = function (e) {
+          if (e.key === "Escape") close();
+        };
+
+        overlay.addEventListener("click", close);
+        doc.addEventListener("keydown", onKey);
+        doc.body.appendChild(overlay);
+        doc.body.style.overflow = "hidden";
+      });
+    });
+  }
+
+  bindZoomableImages(doc);
 
   /* 代码复制 ------------------------------------------------------------- */
   var copyLabel =
@@ -1319,18 +1323,22 @@
   }
 
   /* 瞬间内容标签：按标签名稳定分配颜色（与 modules/tag.html 的 Java hash 一致） */
-  $$(".moment-content .tag").forEach(function (tag) {
-    if (tag.classList.contains("tag-pill")) return;
-    if (tag.className.indexOf("tag-color-") !== -1) return;
-    var label = (tag.textContent || "").trim();
-    if (!label) return;
-    var hash = 0;
-    for (var i = 0; i < label.length; i++) {
-      hash = (Math.imul(hash, 31) + label.charCodeAt(i)) | 0;
-    }
-    var index = ((hash % 12) + 12) % 12;
-    tag.classList.add("tag-color-" + index);
-  });
+  function colorMomentTags(scope) {
+    $$(".moment-content .tag", scope || doc).forEach(function (tag) {
+      if (tag.classList.contains("tag-pill")) return;
+      if (tag.className.indexOf("tag-color-") !== -1) return;
+      var label = (tag.textContent || "").trim();
+      if (!label) return;
+      var hash = 0;
+      for (var i = 0; i < label.length; i++) {
+        hash = (Math.imul(hash, 31) + label.charCodeAt(i)) | 0;
+      }
+      var index = ((hash % 12) + 12) % 12;
+      tag.classList.add("tag-color-" + index);
+    });
+  }
+
+  colorMomentTags(doc);
 
   /* 瞬间：卡片墙（最短列分配，第一行保持最新三条） --------------------- */
   var momentWall = $("[data-moment-wall]");
@@ -1341,6 +1349,18 @@
       if (window.innerWidth >= 1024) return 3;
       if (window.innerWidth >= 640) return 2;
       return 1;
+    }
+
+    function shortestMomentColumn() {
+      var columns = $$(".moment-column", momentWall);
+      if (!columns.length) return null;
+      var target = columns[0];
+      for (var i = 1; i < columns.length; i++) {
+        if (columns[i].offsetHeight < target.offsetHeight) {
+          target = columns[i];
+        }
+      }
+      return target;
     }
 
     function syncMomentExpand() {
@@ -1409,11 +1429,140 @@
         ? btn.getAttribute("data-collapse-label")
         : btn.getAttribute("data-expand-label");
     });
+
+    /* 加载更多：抓取下一页 HTML，复用服务端卡片节点 ------------------- */
+    var pagination = $(".pagination");
+    var loadMoreBtn = $("[data-moment-load-more]");
+    var loadMoreStatus = $("[data-moment-load-more-status]");
+    var loadMoreWrap = loadMoreBtn
+      ? loadMoreBtn.closest(".moment-load-more")
+      : null;
+    var loadMoreLabel = loadMoreBtn ? loadMoreBtn.textContent : "";
+    var canLoadMore = !!(window.fetch && window.DOMParser);
+    var nextMomentUrl = null;
+
+    if (pagination) {
+      var nextLink = $('a[rel="next"]', pagination);
+      nextMomentUrl = nextLink ? nextLink.getAttribute("href") : null;
+    }
+
+    /* 只有在能用「加载更多」接管下一页时才隐藏分页：
+       直接访问末页、或不支持 fetch 时，分页照常保留。 */
+    var useLoadMore = !!(canLoadMore && nextMomentUrl);
+
+    if (pagination && useLoadMore) {
+      pagination.hidden = true;
+    }
+
+    function finishMomentLoad() {
+      if (!loadMoreBtn) return;
+      var hadFocus = doc.activeElement === loadMoreBtn;
+      loadMoreBtn.removeAttribute("aria-busy");
+      loadMoreBtn.hidden = true;
+      if (loadMoreStatus) {
+        loadMoreStatus.textContent =
+          loadMoreBtn.getAttribute("data-no-more-label") || "";
+        loadMoreStatus.hidden = false;
+        if (hadFocus && loadMoreStatus.focus) {
+          loadMoreStatus.focus();
+        }
+      }
+    }
+
+    function momentFetchUrl(url) {
+      var lang = root.getAttribute("lang");
+      if (!lang) return url;
+      try {
+        var parsedUrl = new URL(url, window.location.href);
+        parsedUrl.searchParams.set("language", lang);
+        return parsedUrl.pathname + parsedUrl.search;
+      } catch (e) {
+        return url;
+      }
+    }
+
+    if (loadMoreBtn) {
+      if (useLoadMore) {
+        if (loadMoreWrap) loadMoreWrap.hidden = false;
+        loadMoreBtn.hidden = false;
+      } else if (loadMoreWrap) {
+        loadMoreWrap.hidden = true;
+      }
+
+      if (useLoadMore) {
+        loadMoreBtn.addEventListener("click", function () {
+          if (loadMoreBtn.disabled || !nextMomentUrl) return;
+          loadMoreBtn.disabled = true;
+          loadMoreBtn.setAttribute("aria-busy", "true");
+          loadMoreBtn.textContent =
+            loadMoreBtn.getAttribute("data-loading-label") || "Loading…";
+
+          fetch(momentFetchUrl(nextMomentUrl), { credentials: "same-origin" })
+            .then(function (response) {
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              return response.text();
+            })
+            .then(function (html) {
+              var parsed = new DOMParser().parseFromString(html, "text/html");
+              var cards = $$(".moment-card", parsed);
+              var parsedNext = $('.pagination a[rel="next"]', parsed);
+              nextMomentUrl = parsedNext
+                ? parsedNext.getAttribute("href")
+                : null;
+
+              /* 按瞬间名称去重：翻页期间若新发布了内容，
+                 偏移分页会重复返回上一页末尾的卡片。 */
+              var seen = {};
+              $$(".moment-card", momentWall).forEach(function (card) {
+                var key = card.getAttribute("data-moment-name");
+                if (key) seen[key] = true;
+              });
+
+              var appended = 0;
+              cards.forEach(function (card) {
+                var key = card.getAttribute("data-moment-name");
+                if (key && seen[key]) return;
+                seen[key] = true;
+
+                var imported = doc.importNode(card, true);
+                var column = shortestMomentColumn();
+                if (column) {
+                  column.appendChild(imported);
+                } else {
+                  momentWall.appendChild(imported);
+                }
+                appended++;
+              });
+
+              if (appended) {
+                colorMomentTags(momentWall);
+                formatRelativeTimes(momentWall);
+                bindZoomableImages(momentWall);
+                syncMomentExpand();
+              }
+
+              if (!nextMomentUrl) {
+                finishMomentLoad();
+              } else {
+                loadMoreBtn.removeAttribute("aria-busy");
+                loadMoreBtn.disabled = false;
+                loadMoreBtn.textContent = loadMoreLabel;
+              }
+            })
+            .catch(function () {
+              loadMoreBtn.removeAttribute("aria-busy");
+              loadMoreBtn.disabled = false;
+              loadMoreBtn.textContent =
+                loadMoreBtn.getAttribute("data-error-label") || "Retry";
+            });
+        });
+      }
+    }
   }
 
   /* 瞬间：相对时间（跟随页面语言，30 天内显示相对时间） ----------------- */
-  (function () {
-    var timeNodes = $$("time[data-relative-time]");
+  function formatRelativeTimes(scope) {
+    var timeNodes = $$("time[data-relative-time]", scope || doc);
     if (!timeNodes.length || !window.Intl || !window.Intl.RelativeTimeFormat) {
       return;
     }
@@ -1450,5 +1599,7 @@
         }
       }
     });
-  })();
+  }
+
+  formatRelativeTimes(doc);
 })();
