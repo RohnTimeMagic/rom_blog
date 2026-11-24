@@ -15,19 +15,21 @@
       decoding="async"
     />
 
-    <span class="blog-card-arrow" aria-hidden="true">
-      <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
-    </span>
-
     <div class="blog-card-body">
       <time
         th:text="${post.spec.publishTime != null ? #temporals.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}"
       ></time>
 
-      <h2 class="blog-card-title">
-        <span class="post-card-pinned" th:if="${post.spec.pinned}" th:text="#{common.pinned}">置顶</span>
-        <a class="blog-card-link" th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
-      </h2>
+      <div class="blog-card-head">
+        <h2 class="blog-card-title">
+          <span class="post-card-pinned" th:if="${post.spec.pinned}" th:text="#{common.pinned}">置顶</span>
+          <a class="blog-card-link" th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+        </h2>
+
+        <span class="blog-card-arrow" aria-hidden="true">
+          <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
+        </span>
+      </div>
 
       <p
         class="blog-card-excerpt"

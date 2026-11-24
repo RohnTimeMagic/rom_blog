@@ -3482,7 +3482,8 @@ html[data-fonts="canger"] {
 .blog-card-link::after {
   content: "";
   position: absolute;
-  inset: 0;
+  /* 从正文盒扩展到整张卡片，让封面和留白区域也能点击 */
+  inset: -1.25rem;
   z-index: 1;
 }
 
@@ -3506,9 +3507,10 @@ html[data-fonts="canger"] {
 }
 
 .blog-card-arrow {
+  /* 相对 .blog-card-body 定位，body 已带卡片内边距 */
   position: absolute;
-  top: 1.25rem;
-  right: 1.25rem;
+  top: 0;
+  right: 0;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -3550,17 +3552,51 @@ html[data-fonts="canger"] {
 }
 
 @media (max-width: 768px) {
+  .blog-list {
+    gap: 1rem;
+  }
+
+  /* 封面铺满卡片顶部整宽，文字叠在下方渐隐区域上 */
+  .blog-card-inner.has-cover {
+    padding-top: 6rem;
+  }
+
   .blog-card-cover {
-    inset-block: auto 0;
-    inset-inline: 0;
+    inset: 0 0 auto;
     width: 100%;
     height: 66%;
     -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 100%);
     mask-image: linear-gradient(to top, transparent 0%, #000 100%);
   }
 
-  .blog-card-inner.has-cover {
-    padding-top: 7rem;
+  /* 箭头与标题同行，标题过长时自动换行 */
+  .blog-card-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .blog-card-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .blog-card-arrow {
+    position: static;
+    flex: none;
+    margin-top: 0.25rem;
+  }
+
+  /* 覆盖封面的整宽区域 */
+  .blog-card-inner.has-cover .blog-card-link::after {
+    top: -6rem;
+  }
+
+  .blog-card-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 
