@@ -73,6 +73,8 @@
                   class="moment-link arrow-link"
                   th:href="@{/moments/{name}(name=${moment.metadata.name})}"
                   data-moment-peek
+                  aria-haspopup="dialog"
+                  aria-controls="moment-peek"
                   th:attr="data-moment-name=${moment.metadata.name}"
                 >
                   <span th:text="#{moments.detail}">查看</span>
@@ -144,6 +146,8 @@
                     th:href="@{/moments/{name}(name=${moment.metadata.name})}"
                     data-moment-peek
                     data-moment-peek-comments
+                    aria-haspopup="dialog"
+                    aria-controls="moment-peek"
                     th:attr="data-moment-name=${moment.metadata.name}"
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -177,7 +181,7 @@
 
           <div th:replace="~{modules/pagination :: pager(${moments}, ${null})}"></div>
 
-          <dialog class="moment-peek" data-moment-peek-dialog th:attr="aria-label=#{moments.peekTitle}">
+          <dialog class="moment-peek" id="moment-peek" data-moment-peek-dialog th:attr="aria-label=#{moments.peekTitle}">
             <div class="moment-peek-panel">
               <div class="moment-peek-bar">
                 <button

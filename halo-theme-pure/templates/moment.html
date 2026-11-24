@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html
   xmlns:th="http://www.thymeleaf.org"
-  th:attr="lang=${#locale.toLanguageTag()}, data-peek=${isPeek ? 'true' : null}"
   th:with="pageTitle=${title ?: #messages.msg('moments.title')}, isPeek=${param.peek != null}"
+  th:attr="lang=${#locale.toLanguageTag()}, data-peek=${isPeek ? 'true' : null}"
 >
   <head th:replace="~{modules/head :: head(title=${pageTitle + ' - ' + site.title}, description=${site.seo?.description ?: site.subtitle}, canonicalUrl=${null})}"></head>
   <body>

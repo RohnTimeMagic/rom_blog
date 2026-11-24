@@ -2275,6 +2275,12 @@ html[data-peek] .page-shell {
   padding: 0 1.25rem;
 }
 
+@media (max-width: 860px) {
+  html[data-peek] .page-shell {
+    padding: 0 1.125rem;
+  }
+}
+
 html[data-peek] .page-main {
   padding-top: 1.25rem;
 }
