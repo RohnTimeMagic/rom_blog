@@ -654,7 +654,10 @@
   var bgEffect =
     (window.__PURE__ && window.__PURE__.bgEffect) || "petals";
 
-  if (bgEffect === "petals" || bgEffect === "snow") {
+  if (
+    !root.hasAttribute("data-peek") &&
+    (bgEffect === "petals" || bgEffect === "snow")
+  ) {
     var bgDensity =
       (window.__PURE__ && window.__PURE__.bgDensity) || "medium";
     var bgCounts = { low: 14, medium: 26, high: 42 };
@@ -1706,6 +1709,224 @@
         btn.removeAttribute("aria-busy");
       });
   });
+
+  /* 瞬间：peek 弹窗（?peek=<name>，iframe 加载详情页） ------------------ */
+  var peekDialog = $("[data-moment-peek-dialog]");
+  if (peekDialog) {
+    var peekFrame = $("[data-moment-peek-frame]", peekDialog);
+    var peekExpand = $("[data-moment-peek-expand]", peekDialog);
+    var peekClose = $("[data-moment-peek-close]", peekDialog);
+    var peekPushed = false;
+    var peekFromHistory = false;
+    var peekActive = false;
+    var peekBodyOverflow = "";
+
+    function peekParam() {
+      try {
+        return new URL(window.location.href).searchParams.get("peek");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function peekLanguage() {
+      return root.getAttribute("lang") || "";
+    }
+
+    function peekUrl(name, comments) {
+      var url = "/moments/" + encodeURIComponent(name) + "?peek=1";
+      var lang = peekLanguage();
+      if (lang) {
+        url += "&language=" + encodeURIComponent(lang);
+      }
+      if (comments) {
+        url += "#comments";
+      }
+      return url;
+    }
+
+    function peekDetailUrl(name) {
+      var url = "/moments/" + encodeURIComponent(name);
+      var lang = peekLanguage();
+      if (lang) {
+        url += "?language=" + encodeURIComponent(lang);
+      }
+      return url;
+    }
+
+    function setPeekParam(name, mode) {
+      try {
+        var url = new URL(window.location.href);
+        if (name) {
+          url.searchParams.set("peek", name);
+        } else {
+          url.searchParams.delete("peek");
+        }
+        if (mode === "push") {
+          window.history.pushState({ peek: name || null }, "", url.toString());
+        } else {
+          window.history.replaceState(window.history.state, "", url.toString());
+        }
+      } catch (e) {
+        /* ignore */
+      }
+    }
+
+    function openPeek(name, comments, push) {
+      if (!name || !peekFrame || peekActive) return;
+      peekActive = true;
+      peekFrame.src = peekUrl(name, comments);
+      if (peekExpand) {
+        peekExpand.href = peekDetailUrl(name);
+      }
+      if (!peekDialog.open) {
+        peekBodyOverflow = doc.body.style.overflow;
+        if (typeof peekDialog.showModal === "function") {
+          peekDialog.showModal();
+        } else {
+          peekDialog.setAttribute("open", "");
+        }
+        doc.body.style.overflow = "hidden";
+      }
+      if (push) {
+        peekPushed = true;
+        setPeekParam(name, "push");
+      }
+    }
+
+    function cleanupPeek() {
+      if (peekFrame) {
+        peekFrame.removeAttribute("src");
+      }
+      doc.body.style.overflow = peekBodyOverflow;
+    }
+
+    function finishPeekClose() {
+      cleanupPeek();
+      if (peekFromHistory) {
+        peekFromHistory = false;
+        peekPushed = false;
+        return;
+      }
+      if (peekPushed) {
+        peekPushed = false;
+        try {
+          window.history.back();
+        } catch (e) {
+          /* ignore */
+        }
+        window.setTimeout(function () {
+          if (peekParam()) {
+            setPeekParam(null, "replace");
+          }
+        }, 250);
+      } else {
+        setPeekParam(null, "replace");
+      }
+    }
+
+    function closePeek() {
+      if (!peekActive) return;
+      peekActive = false;
+      if (peekDialog.open) {
+        peekDialog.close();
+      }
+      finishPeekClose();
+    }
+
+    /* 某些环境不会派发 dialog 的 close 事件，这里只做兜底；
+       正常关闭路径（按钮 / 遮罩 / Esc / 放大）都会显式调用 closePeek。 */
+    peekDialog.addEventListener("close", function () {
+      if (peekActive) {
+        closePeek();
+      }
+    });
+
+    peekDialog.addEventListener("cancel", function (event) {
+      event.preventDefault();
+      closePeek();
+    });
+
+    doc.addEventListener("keydown", function (event) {
+      if (peekActive && event.key === "Escape") {
+        event.preventDefault();
+        closePeek();
+      }
+    });
+
+    /* 焦点在 iframe 内时 Esc 不会冒泡到父页面，这里补一份 */
+    if (peekFrame) {
+      peekFrame.addEventListener("load", function () {
+        try {
+          var innerDoc = peekFrame.contentDocument;
+          if (!innerDoc || innerDoc.__purePeekEsc) return;
+          innerDoc.__purePeekEsc = true;
+          innerDoc.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closePeek();
+            }
+          });
+        } catch (e) {
+          /* ignore */
+        }
+      });
+    }
+
+    peekDialog.addEventListener("click", function (event) {
+      if (event.target === peekDialog) {
+        closePeek();
+      }
+    });
+
+    if (peekClose) {
+      peekClose.addEventListener("click", closePeek);
+    }
+
+    if (peekExpand) {
+      peekExpand.addEventListener("click", function () {
+        window.setTimeout(closePeek, 0);
+      });
+    }
+
+    doc.addEventListener("click", function (event) {
+      var target = event.target;
+      var link =
+        target && target.closest ? target.closest("[data-moment-peek]") : null;
+      if (!link) return;
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0 ||
+        peekActive
+      ) {
+        return;
+      }
+      var name = link.getAttribute("data-moment-name");
+      if (!name) return;
+      event.preventDefault();
+      openPeek(name, link.hasAttribute("data-moment-peek-comments"), true);
+    });
+
+    window.addEventListener("popstate", function () {
+      var name = peekParam();
+      if (name) {
+        if (!peekActive) {
+          openPeek(name, false, false);
+        }
+      } else if (peekActive) {
+        peekFromHistory = true;
+        closePeek();
+      }
+    });
+
+    var initialPeek = peekParam();
+    if (initialPeek) {
+      openPeek(initialPeek, false, false);
+    }
+  }
 
   /* 瞬间：相对时间（跟随页面语言，30 天内显示相对时间） ----------------- */
   function formatRelativeTimes(scope) {

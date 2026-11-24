@@ -69,7 +69,12 @@
                   ></time>
                 </div>
 
-                <a class="moment-link arrow-link" th:href="@{/moments/{name}(name=${moment.metadata.name})}">
+                <a
+                  class="moment-link arrow-link"
+                  th:href="@{/moments/{name}(name=${moment.metadata.name})}"
+                  data-moment-peek
+                  th:attr="data-moment-name=${moment.metadata.name}"
+                >
                   <span th:text="#{moments.detail}">查看</span>
                   <th:block th:replace="~{modules/icon.html :: arrow-right}"></th:block>
                 </a>
@@ -135,7 +140,12 @@
                     </svg>
                     <span data-moment-like-count th:text="${moment.stats?.upvote ?: 0}">0</span>
                   </button>
-                  <a th:href="@{/moments/{name}(name=${moment.metadata.name})}">
+                  <a
+                    th:href="@{/moments/{name}(name=${moment.metadata.name})}"
+                    data-moment-peek
+                    data-moment-peek-comments
+                    th:attr="data-moment-name=${moment.metadata.name}"
+                  >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M21 12a8 8 0 0 1-8 8H6l-3 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"></path>
                     </svg>
@@ -166,6 +176,41 @@
           <div class="moment-sentinel" th:if="${isWall}" data-moment-sentinel aria-hidden="true"></div>
 
           <div th:replace="~{modules/pagination :: pager(${moments}, ${null})}"></div>
+
+          <dialog class="moment-peek" data-moment-peek-dialog th:attr="aria-label=#{moments.peekTitle}">
+            <div class="moment-peek-panel">
+              <div class="moment-peek-bar">
+                <button
+                  class="moment-peek-button"
+                  type="button"
+                  data-moment-peek-close
+                  th:attr="aria-label=#{moments.peekClose}, title=#{moments.peekClose}"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"></path>
+                  </svg>
+                </button>
+                <span class="moment-peek-title" th:text="#{moments.peekTitle}">瞬间</span>
+                <a
+                  class="moment-peek-button"
+                  data-moment-peek-expand
+                  target="_blank"
+                  rel="noopener"
+                  th:attr="aria-label=#{moments.peekExpand}, title=#{moments.peekExpand}"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 4h6v6M20 4l-8 8"></path>
+                    <path d="M10 20H4v-6M4 20l8-8"></path>
+                  </svg>
+                </a>
+              </div>
+              <iframe
+                class="moment-peek-frame"
+                data-moment-peek-frame
+                th:attr="title=#{moments.peekTitle}"
+              ></iframe>
+            </div>
+          </dialog>
         </div>
       </main>
 
