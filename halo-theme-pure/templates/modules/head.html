@@ -5,9 +5,12 @@
            radius=${theme.config.style?.radius ?: 'large'},
            scheme=${theme.config.style?.color_scheme ?: 'system'},
            fonts=${theme.config.style?.font_family ?: 'system'},
-           cangerUrl=${theme.config.style?.font_canger_url},
+           cangerRaw=${theme.config.style?.font_canger_url},
+           cangerUrl=${#strings.contains(#strings.toLowerCase(cangerRaw ?: ''), 'flamielin/tsangerjinkai') and #strings.contains(#strings.toLowerCase(cangerRaw ?: ''), '02-w04.ttf') ? 'https://cdn.jsdelivr.net/gh/FlamieLin/TsangerJinKai@main/%E4%BB%93%E8%80%B3%E4%BB%8A%E6%A5%B702-W05.ttf' : cangerRaw},
            cangerIsFile=${not #strings.isEmpty(cangerUrl) and (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.ttf') or #strings.endsWith(#strings.toLowerCase(cangerUrl), '.otf') or #strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff') or #strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff2'))},
-           cangerFormat=${#strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff2') ? 'woff2' : (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff') ? 'woff' : (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.otf') ? 'opentype' : 'truetype'))}"
+           cangerFormat=${#strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff2') ? 'woff2' : (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.woff') ? 'woff' : (#strings.endsWith(#strings.toLowerCase(cangerUrl), '.otf') ? 'opentype' : 'truetype'))},
+           wenkaiUrl=${theme.config.style?.font_wenkai_url},
+           wenkaiCss=${#strings.isEmpty(wenkaiUrl) ? wenkaiUrl : (#strings.contains(#strings.toLowerCase(wenkaiUrl), 'lxgw-wenkai-webfont/') ? 'https://registry.npmmirror.com/lxgw-wenkai-screen-webfont/1.7.0/files/style.css' : wenkaiUrl)}"
 >
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -46,24 +49,25 @@
   <link rel="stylesheet" th:href="@{/assets/css/style.css}" />
   <link rel="canonical" th:if="${not #strings.isEmpty(canonicalUrl)}" th:href="${canonicalUrl}" />
   <link
-    th:if="${fonts == 'wenkai' and not #strings.isEmpty(theme.config.style?.font_wenkai_url)}"
+    th:if="${fonts == 'wenkai' and not #strings.isEmpty(wenkaiCss)}"
     rel="stylesheet"
-    th:href="${theme.config.style.font_wenkai_url}"
+    th:href="${wenkaiCss}"
   />
   <link
     th:if="${fonts == 'canger' and not #strings.isEmpty(cangerUrl) and not cangerIsFile}"
     rel="stylesheet"
     th:href="${cangerUrl}"
   />
+  <!-- th:utext：th:text 会把引号转义成 &#39;，让 @font-face 的 family/src 失效 -->
   <style
     th:if="${fonts == 'canger' and cangerIsFile}"
-    th:text="|@font-face{font-family:'仓耳今楷02';src:url('${cangerUrl}') format('${cangerFormat}');font-weight:400;font-display:swap;}|"
+    th:utext="|@font-face{font-family:'Pure Canger';src:url('${cangerUrl}') format('${cangerFormat}');font-weight:400 700;font-display:swap;}|"
   ></style>
   <style th:if="${fonts == 'canger' and #strings.isEmpty(cangerUrl)}">
     @font-face {
-      font-family: "仓耳今楷02";
-      src: url("https://cdn.jsdelivr.net/gh/FlamieLin/TsangerJinKai@main/%E4%BB%93%E8%80%B3%E4%BB%8A%E6%A5%B702-W04.ttf") format("truetype");
-      font-weight: 400;
+      font-family: "Pure Canger";
+      src: url("https://cdn.jsdelivr.net/gh/FlamieLin/TsangerJinKai@main/%E4%BB%93%E8%80%B3%E4%BB%8A%E6%A5%B702-W05.ttf") format("truetype");
+      font-weight: 400 700;
       font-display: swap;
     }
   </style>

@@ -2968,11 +2968,13 @@ html[data-peek] .moment-detail {
 
 /* 字体 */
 :root {
-  --font-wenkai: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", var(--font-serif);
-  --font-canger: "仓耳今楷02 W04", "仓耳今楷02", "仓耳今楷01", "仓耳今楷03",
-    "仓耳今楷04", "仓耳今楷", "TsangerJinKai02 W04", "TsangerJinKai02",
-    "TsangerJinKai01", "TsangerJinKai03", "TsangerJinKai04", "TsangerJinKai",
-    "Kaiti SC", "STKaiti", "KaiTi", var(--font-serif);
+  --font-wenkai: "LXGW WenKai Screen", "LXGW WenKai", "Kaiti SC", "STKaiti",
+    "KaiTi", var(--font-serif);
+  --font-canger: "Pure Canger", "仓耳今楷02 W04", "仓耳今楷02", "仓耳今楷01",
+    "仓耳今楷03", "仓耳今楷04", "仓耳今楷", "TsangerJinKai02 W05",
+    "TsangerJinKai02 W04", "TsangerJinKai02", "TsangerJinKai01",
+    "TsangerJinKai03", "TsangerJinKai04", "TsangerJinKai", "Kaiti SC",
+    "STKaiti", "KaiTi", var(--font-serif);
 }
 
 html[data-fonts="wenkai"] {
