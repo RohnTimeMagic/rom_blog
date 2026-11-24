@@ -1235,6 +1235,11 @@ html[data-scheme="dark"] .archive-year-label {
   margin: 1.5rem 0 2rem;
 }
 
+/* 文章页的 header 与目录同处一个 grid，顶部间距交给 .post-layout */
+.post .post-header {
+  margin-top: 0;
+}
+
 .post-cover {
   position: relative;
   margin-bottom: 1.5rem;
@@ -1335,6 +1340,13 @@ html[data-scheme="dark"] .post-cover-blur {
   grid-template-columns: minmax(0, 1fr);
   gap: 2.5rem;
   align-items: start;
+  margin-top: 1.5rem;
+}
+
+/* 目录在 DOM 中位于正文之前，视觉上通过 order 排到右侧 */
+.post-main {
+  order: 1;
+  min-width: 0;
 }
 
 @media (min-width: 1080px) {
@@ -1349,6 +1361,7 @@ html[data-scheme="dark"] .post-cover-blur {
 
 .post-aside {
   display: none;
+  order: 2;
   position: sticky;
   top: 6rem;
 }
@@ -1356,6 +1369,10 @@ html[data-scheme="dark"] .post-cover-blur {
 @media (min-width: 1080px) {
   .post-aside {
     display: block;
+  }
+
+  .post-aside:has(.toc[hidden]) {
+    display: none;
   }
 }
 
