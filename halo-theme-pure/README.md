@@ -17,11 +17,12 @@
 - 标签颜色：同一标签全站同色，未设置颜色时按名称稳定哈希取色
 - 左右箭头统一为 Astro Pure 式两段动画，支持键盘与减少动画
 - 返回顶部按钮：显示滚动百分比，支持平滑滚动与减少动画
-- 文章页：封面大图（带模糊背景）、前端目录（阅读进度条 + 激活高亮）、阅读进度条、更新时间、阅读量、字数、预计阅读时间、上一篇 / 下一篇
+- 文章页：封面大图（带模糊背景）、前端目录（桌面端从封面顶部开始的右侧吸附、阅读进度条 + 激活高亮）、阅读进度条、更新时间、阅读量、字数、预计阅读时间、上一篇 / 下一篇
 - 外链悬停卡片：悬停文章内外部链接时显示标题、描述、封面、favicon 与域名（依赖 `editor-hyperlink-card` 插件）
 - 单篇评论开关：结合全局开关与 `post.spec.allowComment`
 - 标签侧栏、按年份归档、浅 / 深 / 跟随系统三态切换
-- 正文字体可选霞鹜文楷（LXGW WenKai）与仓耳今楷（CangEr JinKai）；霞鹜文楷默认从 npmmirror 加载，仓耳今楷默认从 jsDelivr 社区 CDN 加载，也可自托管
+- 正文字体可选霞鹜文楷（屏幕阅读版 LXGW WenKai Screen）与仓耳今楷（02 W05 粗字面）；默认从 npmmirror / jsDelivr 加载，也可自托管
+- Mermaid 图表：文章正文和独立页面中的 ` ```mermaid ` / ` ```mmd ` 代码块按需加载并渲染成 SVG，跟随亮 / 暗主题重绘，失败时保留代码块，无需安装插件
 - `⌘K` 本地搜索、图片灯箱、代码块一键复制
 - **瞬间**：内置 `moments.html` / `moment.html`，安装 `plugin-moments` 后可用；支持列表 / 卡片墙两种布局
 - 评论扩展点 `<halo:comment>`、页脚注入 `<halo:footer>`
@@ -193,6 +194,7 @@ halo-theme-pure/
 - **瞬间依赖插件**：`/moments` 由 `plugin-moments` 提供；未安装插件时该路由不存在，但不会影响其他页面。
 - **外链悬停卡片依赖插件**：需要安装并启用 [editor-hyperlink-card](https://github.com/halo-sigs/plugin-editor-hyperlink-card)；未安装时卡片自动不显示。若使用自定义 `link_preview_endpoint`，接口需返回 `title` / `description` / `icon` / `image` / `url`。
 - **目录、字数、阅读进度均由浏览器生成**，不影响 SEO，但关闭 JS 后不显示。
+- **Mermaid 图表依赖前端异步加载 Mermaid**（仅含 mermaid 代码块的页面会请求 CDN）；离线或 CDN 不可用时回退为代码块。
 - **未实现动态 OG 图**（Astro 版用 Satori 构建期生成）。
 - **评论依赖插件**：需安装并启用评论插件，`halo:comment` 才会渲染内容；单篇文章可在编辑页关闭评论。
 - **未提供 `templates/layout.html`**：Halo 2.27 的布局契约警告会出现，但主题自有页面不受影响；使用布局契约的插件页面会走 Halo 的 fallback 布局。

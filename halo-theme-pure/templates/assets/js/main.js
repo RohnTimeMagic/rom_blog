@@ -531,6 +531,151 @@
     }
   }
 
+  /* Mermaid 图表 ------------------------------------------------------ */
+  var mermaidPre = $$(".prose pre", doc).filter(function (pre) {
+    var code = pre.querySelector("code");
+    var cls = ((code && code.className) || "") + " " + (pre.className || "");
+    return /(^|\s)language-(mermaid|mmd)(\s|$)/i.test(cls);
+  });
+
+  var textDiagramPlugin = !!doc.querySelector(
+    'script[src*="/plugins/text-diagram/"]'
+  );
+
+  if (mermaidPre.length && !textDiagramPlugin) {
+    // 仅在实际出现 mermaid 代码块时才加载，避免所有文章页都付大体积脚本的代价
+    // 装了官方「文本绘图」插件时交给插件，避免重复加载和重复渲染
+    var mermaidCdn =
+      "https://registry.npmmirror.com/mermaid/11.12.2/files/dist/mermaid.min.js";
+    var mermaidItems = [];
+    var mermaidRenderToken = 0;
+    var mermaidRenderSeq = 0;
+    var mermaidLoading = false;
+    var mermaidTimer = null;
+
+    var initMermaid = function () {
+      var dark = root.getAttribute("data-scheme") === "dark";
+      var font = window.getComputedStyle(doc.body).fontFamily;
+      window.mermaid.initialize({
+        startOnLoad: false,
+        theme: dark ? "dark" : "default",
+        securityLevel: "strict",
+        themeVariables: { fontFamily: font }
+      });
+    };
+
+    // 等正文字体就绪再渲染，避免 Mermaid 用回退字体测量宽度导致换行错位
+    var withFonts = function (done) {
+      if (doc.fonts && doc.fonts.ready) {
+        doc.fonts.ready.then(done, done);
+      } else {
+        done();
+      }
+    };
+
+    var renderMermaidAll = function () {
+      if (!window.mermaid || !mermaidItems.length) return;
+      var token = ++mermaidRenderToken;
+      initMermaid();
+
+      var renderNext = function (index) {
+        while (index < mermaidItems.length && mermaidItems[index].failed) {
+          index++;
+        }
+        if (index >= mermaidItems.length || token !== mermaidRenderToken) {
+          return;
+        }
+
+        var item = mermaidItems[index];
+        window.mermaid
+          .render("mermaid-diagram-" + ++mermaidRenderSeq, item.source)
+          .then(function (result) {
+            if (token !== mermaidRenderToken) return;
+            item.container.innerHTML = result.svg;
+            if (typeof result.bindFunctions === "function") {
+              result.bindFunctions(item.container);
+            }
+            if (item.pre && item.pre.parentNode) {
+              item.pre.parentNode.removeChild(item.pre);
+              item.pre = null;
+            }
+            renderNext(index + 1);
+          })
+          .catch(function () {
+            if (token !== mermaidRenderToken) return;
+            if (!item.container.firstChild) {
+              item.failed = true;
+              if (item.container.parentNode) {
+                item.container.parentNode.removeChild(item.container);
+              }
+            }
+            renderNext(index + 1);
+          });
+      };
+
+      renderNext(0);
+    };
+
+    var loadMermaid = function () {
+      if (window.mermaid) {
+        withFonts(renderMermaidAll);
+        return;
+      }
+      if (mermaidLoading) return;
+      mermaidLoading = true;
+      var script = doc.createElement("script");
+      script.src = mermaidCdn;
+      script.async = true;
+      script.onload = function () {
+        mermaidLoading = false;
+        withFonts(renderMermaidAll);
+      };
+      script.onerror = function () {
+        mermaidLoading = false;
+        mermaidItems.forEach(function (item) {
+          if (item.container.parentNode) {
+            item.container.parentNode.removeChild(item.container);
+          }
+        });
+        mermaidItems = [];
+      };
+      doc.head.appendChild(script);
+    };
+
+    mermaidPre.forEach(function (pre) {
+      var code = pre.querySelector("code");
+      var source = ((code ? code.textContent : pre.textContent) || "").trim();
+      if (!source) return;
+      var container = doc.createElement("div");
+      container.className = "mermaid-diagram";
+      pre.parentNode.insertBefore(container, pre);
+      mermaidItems.push({
+        source: source,
+        container: container,
+        pre: pre,
+        failed: false
+      });
+    });
+
+    if (mermaidItems.length) {
+      loadMermaid();
+
+      if (window.MutationObserver) {
+        new MutationObserver(function (mutations) {
+          var changed = mutations.some(function (m) {
+            return m.attributeName === "data-scheme";
+          });
+          if (!changed) return;
+          if (mermaidTimer) window.clearTimeout(mermaidTimer);
+          mermaidTimer = window.setTimeout(function () {
+            mermaidTimer = null;
+            withFonts(renderMermaidAll);
+          }, 120);
+        }).observe(root, { attributes: true, attributeFilter: ["data-scheme"] });
+      }
+    }
+  }
+
   /* 图片灯箱 ------------------------------------------------------------- */
   function bindZoomableImages(scope) {
     var zoomable = [];

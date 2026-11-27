@@ -1644,6 +1644,26 @@ html[data-scheme="dark"] .post-cover-blur {
   font-size: inherit;
 }
 
+/* Mermaid ----------------------------------------------------------------- */
+
+.mermaid-diagram {
+  margin: 1.75rem 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 尚未渲染 / 解析失败时保持原始代码块，不占位 */
+.mermaid-diagram:empty {
+  display: none;
+}
+
+.mermaid-diagram svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .prose img {
   display: block;
   margin: 1.5rem auto;
