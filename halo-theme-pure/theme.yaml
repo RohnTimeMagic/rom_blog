@@ -13,7 +13,7 @@ spec:
   issues: https://github.com/RohnTimeMagic/rom_blog/issues
   settingName: halo-theme-pure-setting
   configMapName: halo-theme-pure-configmap
-  version: 1.12.0
+  version: 1.12.1
   requires: ">=2.27.0"
   license:
     - name: "Apache-2.0"

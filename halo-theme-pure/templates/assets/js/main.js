@@ -582,7 +582,10 @@
         while (index < mermaidItems.length && mermaidItems[index].failed) {
           index++;
         }
-        if (index >= mermaidItems.length || token !== mermaidRenderToken) {
+        if (token !== mermaidRenderToken) return;
+        if (index >= mermaidItems.length) {
+          // 图表替换代码块后内容高度变化，通知目录 / 阅读进度重新测量
+          window.dispatchEvent(new Event("resize"));
           return;
         }
 
