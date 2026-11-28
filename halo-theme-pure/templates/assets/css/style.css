@@ -61,6 +61,14 @@ html[data-scheme="dark"] {
     0 4px 6px -4px rgba(0, 0, 0, 0.45);
 }
 
+html[data-scheme="light"] {
+  color-scheme: light;
+}
+
+html[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
 @supports (color: color-mix(in srgb, red, blue)) {
   html[data-scheme="dark"] {
     --accent-ink: color-mix(in srgb, var(--accent) 35%, white);

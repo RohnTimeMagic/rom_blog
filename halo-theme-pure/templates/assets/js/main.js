@@ -74,8 +74,11 @@
   }
 
   function applyMode(mode, persist) {
+    var resolved = resolveScheme(mode);
     root.setAttribute("data-theme-mode", mode);
-    root.setAttribute("data-scheme", resolveScheme(mode));
+    root.setAttribute("data-scheme", resolved);
+    // 评论组件等第三方组件通过 data-color-scheme 读取明暗状态
+    root.setAttribute("data-color-scheme", resolved);
     if (persist) {
       try {
         localStorage.setItem("pure-scheme", mode);
@@ -98,7 +101,7 @@
   if (media && media.addEventListener) {
     media.addEventListener("change", function () {
       if (currentMode() === "system") {
-        root.setAttribute("data-scheme", resolveScheme("system"));
+        applyMode("system", false);
       }
     });
   }

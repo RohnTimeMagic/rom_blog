@@ -117,6 +117,8 @@
           window.matchMedia &&
           window.matchMedia("(prefers-color-scheme: dark)").matches);
       root.setAttribute("data-scheme", dark ? "dark" : "light");
+      // 同步给评论组件等第三方组件；它们识别 data-color-scheme / .dark
+      root.setAttribute("data-color-scheme", dark ? "dark" : "light");
       root.setAttribute("data-theme-mode", mode);
       root.setAttribute("data-fonts", (window.__PURE__ && window.__PURE__.fonts) || "system");
       root.setAttribute("data-radius", (window.__PURE__ && window.__PURE__.radius) || "large");
