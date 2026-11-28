@@ -35,7 +35,7 @@
 
           <div
             class="moment-list"
-            th:classappend="${isWall} ? 'is-wall' : ''"
+            th:classappend="${isWall ? (theme.config.moments?.wall_hover_lift != false ? 'is-wall has-hover-lift' : 'is-wall') : ''}"
             th:attr="data-moment-wall=${isWall ? 'true' : null}"
           >
             <article

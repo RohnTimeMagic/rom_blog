@@ -2069,6 +2069,36 @@ html[data-scheme="dark"] .post-cover-blur {
   background: var(--bg);
 }
 
+/* 卡片墙悬停浮起（主题设置可关闭；仅鼠标 / 触控板等支持悬停的设备） */
+@media (hover: hover) and (pointer: fine) {
+  .moment-list.is-wall.has-hover-lift .moment-card {
+    position: relative;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+
+  .moment-list.is-wall.has-hover-lift .moment-card:hover {
+    z-index: 1;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* 只用键盘 focus（:focus-visible）时抬升，避免鼠标 / 触屏点击后卡片粘住 */
+.moment-list.is-wall.has-hover-lift .moment-card:has(:focus-visible) {
+  position: relative;
+  z-index: 1;
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment-list.is-wall.has-hover-lift .moment-card:hover,
+  .moment-list.is-wall.has-hover-lift .moment-card:has(:focus-visible) {
+    transform: none;
+  }
+}
+
 .moment-head {
   display: flex;
   align-items: center;

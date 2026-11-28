@@ -404,6 +404,11 @@ spec:
             - label: 卡片墙（瀑布流）
               value: wall
           help: 卡片墙在桌面三列、平板两列、手机单列，第一行显示最新三条；滚动接近底部自动加载（也可点「加载更多」），无 JS 时回退分页。
+        - $formkit: switch
+          name: wall_hover_lift
+          label: 卡片悬停浮起
+          value: true
+          help: 仅在「卡片墙」布局生效；鼠标悬停效果只在支持悬停的设备上出现，键盘 focus 同样会抬升；开启后卡片带浅阴影，悬停加深，遵循「减少动态效果」。
 
     - group: footer
       label: 页脚
