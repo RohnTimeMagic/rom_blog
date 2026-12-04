@@ -24,7 +24,7 @@
 - 正文字体可选霞鹜文楷（屏幕阅读版 LXGW WenKai Screen）与仓耳今楷（02 W05 粗字面）；默认从 npmmirror / jsDelivr 加载，也可自托管
 - Mermaid 图表：文章正文和独立页面中的 ` ```mermaid ` / ` ```mmd ` 代码块按需加载并渲染成 SVG，跟随亮 / 暗主题重绘，失败时保留代码块，无需安装插件
 - `⌘K` 本地搜索、图片灯箱、代码块一键复制
-- **瞬间**：内置 `moments.html` / `moment.html`，安装 `plugin-moments` 后可用；支持列表 / 卡片墙两种布局，卡片墙可开关「卡片悬停浮起」效果
+- **瞬间**：内置 `moments.html` / `moment.html`，安装 `plugin-moments` 后可用；支持列表 / 卡片墙两种布局，卡片墙可开关「卡片悬停浮起」效果；正文支持 Markdown（链接、引用、列表、代码等）
 - 评论扩展点 `<halo:comment>`、页脚注入 `<halo:footer>`
 - 覆盖首页、Blog、文章、独立页面、归档、标签、分类、作者、瞬间、404 / 500
 

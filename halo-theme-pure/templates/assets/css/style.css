@@ -2169,11 +2169,147 @@ html[data-scheme="dark"] .post-cover-blur {
   color: var(--fg-muted);
 }
 
+.moment-content > :first-child {
+  margin-top: 0;
+}
+
+.moment-content > :last-child {
+  margin-bottom: 0;
+}
+
 .moment-content p {
   margin: 0.5rem 0;
 }
 
+/* 插件输出的 Markdown 正文：链接、引用、列表、代码等 */
+.moment-content a:not(.tag) {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.moment-content a:not(.tag):hover {
+  text-decoration-thickness: 2px;
+}
+
+.moment-content strong {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.moment-content ul,
+.moment-content ol {
+  margin: 0.5rem 0;
+  padding-inline-start: 1.5rem;
+}
+
+.moment-content li {
+  margin: 0.25rem 0;
+  padding-inline-start: 0.15rem;
+}
+
+.moment-content li > p {
+  margin: 0.25rem 0;
+}
+
+.moment-content blockquote {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.875rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--muted);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--fg-muted);
+}
+
+.moment-content blockquote p {
+  margin: 0.25rem 0;
+}
+
+.moment-content code {
+  padding: 0.12em 0.35em;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--fg);
+}
+
+.moment-content pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.moment-content pre code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.moment-content h1,
+.moment-content h2,
+.moment-content h3,
+.moment-content h4,
+.moment-content h5,
+.moment-content h6 {
+  margin: 0.75rem 0 0.35rem;
+  color: var(--fg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.moment-content h1 {
+  font-size: 1.125rem;
+}
+
+.moment-content h2 {
+  font-size: 1.0625rem;
+}
+
+.moment-content h3,
+.moment-content h4,
+.moment-content h5,
+.moment-content h6 {
+  font-size: 1rem;
+}
+
+.moment-content hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.moment-content table {
+  display: block;
+  width: 100%;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.moment-content th,
+.moment-content td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
 .moment-content img {
+  display: block;
+  margin: 0.75rem 0;
   border-radius: var(--radius-md);
 }
 
