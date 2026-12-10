@@ -60,6 +60,10 @@
   var media = window.matchMedia
     ? window.matchMedia("(prefers-color-scheme: dark)")
     : null;
+  var reduceMotion = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+  var themeSwitching = false;
 
   function currentMode() {
     var mode = root.getAttribute("data-theme-mode");
@@ -92,9 +96,59 @@
 
   if (schemeToggle) {
     schemeToggle.addEventListener("click", function () {
+      // 过渡进行中忽略重复点击，避免旧过渡被中断时清掉新过渡的动画类
+      if (themeSwitching) return;
+
       var order = ["system", "light", "dark"];
       var index = order.indexOf(currentMode());
-      applyMode(order[(index + 1) % order.length], true);
+      var nextMode = order[(index + 1) % order.length];
+      var nextScheme = resolveScheme(nextMode);
+      var previousScheme = root.getAttribute("data-scheme");
+      var still =
+        (reduceMotion && reduceMotion.matches) ||
+        root.getAttribute("data-motion") === "off";
+
+      // 解析后的明暗没有实际变化（例如 system 与 light 结果相同），或环境不支持时直接切换
+      if (
+        nextScheme === previousScheme ||
+        still ||
+        typeof doc.startViewTransition !== "function"
+      ) {
+        applyMode(nextMode, true);
+        return;
+      }
+
+      // 新主题从切换按钮位置以圆形扩散揭示
+      var rect = schemeToggle.getBoundingClientRect();
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      var radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      root.style.setProperty("--theme-x", x + "px");
+      root.style.setProperty("--theme-y", y + "px");
+      root.style.setProperty("--theme-r", radius + "px");
+      root.classList.add("theme-transition");
+      themeSwitching = true;
+
+      var transition;
+      try {
+        transition = doc.startViewTransition(function () {
+          applyMode(nextMode, true);
+        });
+      } catch (e) {
+        themeSwitching = false;
+        root.classList.remove("theme-transition");
+        applyMode(nextMode, true);
+        return;
+      }
+
+      var cleanup = function () {
+        themeSwitching = false;
+        root.classList.remove("theme-transition");
+      };
+      transition.finished.then(cleanup, cleanup);
     });
   }
 

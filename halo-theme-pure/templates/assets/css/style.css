@@ -539,6 +539,64 @@ html:not([data-theme-mode]) .icon-system {
   display: block;
 }
 
+/* Theme switch: circular reveal from the toggle button --------------------
+   --theme-x / --theme-y / --theme-r are written by main.js on click. */
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+  to {
+    clip-path: circle(
+      var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%)
+    );
+  }
+}
+
+/* 快照组限制为视口高度，长页面切换时不必为整页生成快照 */
+html.theme-transition::view-transition-group(root) {
+  height: 100dvh;
+  overflow: clip;
+}
+
+html.theme-transition::view-transition-image-pair(root) {
+  isolation: isolate;
+  height: 100dvh;
+}
+
+/* 旧主题保持不动 */
+html.theme-transition::view-transition-old(root) {
+  animation: none;
+  z-index: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* 新主题从按钮位置圆形扩散 */
+html.theme-transition::view-transition-new(root) {
+  animation: theme-reveal 0.6s var(--ease) both;
+  z-index: 1;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* 切换期间关闭元素自身的颜色过渡，避免新快照停在过渡中间态 */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition::view-transition-old(root),
+  html.theme-transition::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 .menu-toggle {
   display: none;
   width: 2rem;
