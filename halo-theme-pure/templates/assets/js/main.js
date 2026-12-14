@@ -588,6 +588,83 @@
     }
   }
 
+  /* 文章：上一篇 / 下一篇光效 -------------------------------------------- */
+  var navSlots = $$(".post-nav-slot[data-cover]");
+
+  function hydrateNavCover(slot) {
+    var cover = slot.getAttribute("data-cover");
+    if (!cover) return;
+
+    // 只转义会破坏 url("...") 的字符
+    var safe = cover.replace(/["\\\n\r]/g, function (ch) {
+      return encodeURIComponent(ch);
+    });
+    var value = 'url("' + safe + '")';
+    var aura = $(".post-nav-aura", slot);
+    var bg = $(".post-nav-bg", slot);
+    if (aura) aura.style.backgroundImage = value;
+    if (bg) bg.style.backgroundImage = value;
+  }
+
+  if (navSlots.length) {
+    var hydrateAllNavCovers = function () {
+      navSlots.forEach(hydrateNavCover);
+    };
+
+    // 临近视口再加载相邻文章封面，避免每个文章页都提前请求两张图
+    if (typeof IntersectionObserver === "function") {
+      var navObserver = new IntersectionObserver(
+        function (entries) {
+          if (
+            entries.some(function (entry) {
+              return entry.isIntersecting;
+            })
+          ) {
+            navObserver.disconnect();
+            hydrateAllNavCovers();
+          }
+        },
+        { rootMargin: "420px 0px" }
+      );
+      navObserver.observe(navSlots[0].closest(".post-nav") || navSlots[0]);
+    } else {
+      hydrateAllNavCovers();
+    }
+  }
+
+  if (
+    $("[data-glass-track]") &&
+    root.getAttribute("data-motion") !== "off" &&
+    !(reduceMotion && reduceMotion.matches)
+  ) {
+    var glassRaf = 0;
+    var glassEl = null;
+    var glassX = 0;
+    var glassY = 0;
+
+    doc.addEventListener(
+      "pointermove",
+      function (event) {
+        var el = event.target.closest
+          ? event.target.closest("[data-glass-track]")
+          : null;
+        if (!el) return;
+        glassEl = el;
+        glassX = event.clientX;
+        glassY = event.clientY;
+        if (glassRaf) return;
+        glassRaf = window.requestAnimationFrame(function () {
+          glassRaf = 0;
+          if (!glassEl) return;
+          var rect = glassEl.getBoundingClientRect();
+          glassEl.style.setProperty("--mx", glassX - rect.left + "px");
+          glassEl.style.setProperty("--my", glassY - rect.top + "px");
+        });
+      },
+      { passive: true }
+    );
+  }
+
   /* Mermaid 图表 ------------------------------------------------------ */
   var mermaidPre = $$(".prose pre", doc).filter(function (pre) {
     var code = pre.querySelector("code");

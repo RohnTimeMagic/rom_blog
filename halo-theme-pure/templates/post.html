@@ -133,24 +133,42 @@
                     th:if="${theme.config.post?.show_prev_next != false}"
                     th:with="cursor=${postFinder.cursor(post.metadata.name)}"
                   >
-                    <a
-                      class="post-nav-item"
+                    <div
+                      class="post-nav-slot"
                       th:if="${cursor.hasPrevious()}"
-                      th:href="@{${cursor.previous.status.permalink}}"
-                      rel="prev"
+                      th:attr="data-cover=${#strings.isEmpty(cursor.previous.spec.cover) ? null : cursor.previous.spec.cover}"
                     >
-                      <span th:text="#{post.prevPost}">上一篇</span>
-                      <strong th:text="${cursor.previous.spec.title}"></strong>
-                    </a>
-                    <a
-                      class="post-nav-item align-right"
+                      <span class="post-nav-aura" aria-hidden="true"></span>
+                      <a
+                        class="post-nav-item"
+                        th:href="@{${cursor.previous.status.permalink}}"
+                        rel="prev"
+                        data-glass-track
+                      >
+                        <span class="post-nav-bg" aria-hidden="true"></span>
+                        <span class="post-nav-veil" aria-hidden="true"></span>
+                        <span class="post-nav-dir" th:text="#{post.prevPost}">上一篇</span>
+                        <strong th:text="${cursor.previous.spec.title}"></strong>
+                      </a>
+                    </div>
+                    <div
+                      class="post-nav-slot"
                       th:if="${cursor.hasNext()}"
-                      th:href="@{${cursor.next.status.permalink}}"
-                      rel="next"
+                      th:attr="data-cover=${#strings.isEmpty(cursor.next.spec.cover) ? null : cursor.next.spec.cover}"
                     >
-                      <span th:text="#{post.nextPost}">下一篇</span>
-                      <strong th:text="${cursor.next.spec.title}"></strong>
-                    </a>
+                      <span class="post-nav-aura" aria-hidden="true"></span>
+                      <a
+                        class="post-nav-item align-right"
+                        th:href="@{${cursor.next.status.permalink}}"
+                        rel="next"
+                        data-glass-track
+                      >
+                        <span class="post-nav-bg" aria-hidden="true"></span>
+                        <span class="post-nav-veil" aria-hidden="true"></span>
+                        <span class="post-nav-dir" th:text="#{post.nextPost}">下一篇</span>
+                        <strong th:text="${cursor.next.spec.title}"></strong>
+                      </a>
+                    </div>
                   </div>
 
                   <div

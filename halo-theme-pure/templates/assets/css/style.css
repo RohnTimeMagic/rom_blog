@@ -1534,36 +1534,235 @@ html[data-scheme="dark"] .post-cover-blur {
   border-top: 1px solid var(--border);
 }
 
+.post-nav-slot {
+  position: relative;
+  min-width: 0;
+}
+
+/* 卡片后的光晕：有封面时由 JS 换成封面图，无封面时用强调色 conic 渐变 */
+.post-nav-aura {
+  position: absolute;
+  inset: -4px;
+  z-index: 0;
+  border-radius: calc(var(--radius-lg) + 4px);
+  background-image: conic-gradient(
+    from 140deg,
+    rgba(81, 126, 148, 0.32),
+    rgba(255, 255, 255, 0.08),
+    rgba(81, 126, 148, 0.24),
+    rgba(255, 255, 255, 0.06),
+    rgba(81, 126, 148, 0.32)
+  );
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) saturate(1.6) brightness(1.04);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.34s var(--ease), transform 0.34s var(--ease);
+  pointer-events: none;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .post-nav-aura {
+    background-image: conic-gradient(
+      from 140deg,
+      color-mix(in srgb, var(--accent) 40%, transparent),
+      color-mix(in srgb, var(--accent) 10%, #ffffff),
+      color-mix(in srgb, var(--accent) 28%, transparent),
+      color-mix(in srgb, var(--accent) 8%, #ffffff),
+      color-mix(in srgb, var(--accent) 40%, transparent)
+    );
+  }
+}
+
+html[data-scheme="dark"] .post-nav-aura {
+  background-image: conic-gradient(
+    from 140deg,
+    rgba(81, 126, 148, 0.36),
+    rgba(255, 255, 255, 0.05),
+    rgba(81, 126, 148, 0.28),
+    rgba(255, 255, 255, 0.04),
+    rgba(81, 126, 148, 0.36)
+  );
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  html[data-scheme="dark"] .post-nav-aura {
+    background-image: conic-gradient(
+      from 140deg,
+      color-mix(in srgb, var(--accent) 44%, transparent),
+      color-mix(in srgb, var(--accent) 12%, #0b0b10),
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      color-mix(in srgb, var(--accent) 8%, #0b0b10),
+      color-mix(in srgb, var(--accent) 44%, transparent)
+    );
+  }
+}
+
+html[data-scheme="dark"] .post-nav-aura {
+  filter: blur(18px) saturate(1.4) brightness(0.72);
+}
+
+.post-nav-slot:hover .post-nav-aura {
+  opacity: 0.34;
+  transform: scale(1.03);
+}
+
+html[data-scheme="dark"] .post-nav-slot:hover .post-nav-aura {
+  opacity: 0.42;
+}
+
 .post-nav-item {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 0.25rem;
+  height: 100%;
   padding: 0.9rem 1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg);
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+  overflow: hidden;
+  isolation: isolate;
+  transition: background 0.24s var(--ease), border-color 0.24s var(--ease),
+    transform 0.24s var(--ease), box-shadow 0.28s var(--ease);
 }
 
 .post-nav-item:hover {
   background: var(--muted);
   border-color: var(--border-strong);
+  transform: translateY(-1.5px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 28px rgba(24, 24, 27, 0.16);
 }
 
-.post-nav-item span {
+@supports (color: color-mix(in srgb, red, blue)) {
+  .post-nav-item:hover {
+    background: color-mix(in srgb, var(--card) 84%, transparent);
+  }
+
+  html[data-scheme="dark"] .post-nav-item:hover {
+    background: color-mix(in srgb, var(--card) 90%, transparent);
+  }
+}
+
+html[data-scheme="dark"] .post-nav-item:hover {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* 卡片内的封面模糊背景 */
+.post-nav-bg {
+  position: absolute;
+  inset: -12px;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(14px) saturate(1.45);
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.36s var(--ease), transform 0.42s var(--ease);
+  pointer-events: none;
+}
+
+.post-nav-item:hover .post-nav-bg {
+  opacity: 0.2;
+  transform: scale(1.02);
+}
+
+html[data-scheme="dark"] .post-nav-bg {
+  filter: blur(14px) saturate(1.35) brightness(0.72);
+}
+
+html[data-scheme="dark"] .post-nav-item:hover .post-nav-bg {
+  opacity: 0.22;
+}
+
+/* 跟随鼠标的玻璃高光 */
+.post-nav-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.14) 46%,
+    transparent 78%
+  );
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+  pointer-events: none;
+}
+
+.post-nav-item:hover .post-nav-veil {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(3px) saturate(138%);
+  backdrop-filter: blur(3px) saturate(138%);
+}
+
+html[data-scheme="dark"] .post-nav-veil {
+  background: radial-gradient(
+    180px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.06) 46%,
+    transparent 78%
+  );
+}
+
+.post-nav-dir {
   font-size: 0.6875rem;
   color: var(--fg-subtle);
+  transition: color 0.2s var(--ease);
+}
+
+.post-nav-item:not(.align-right) .post-nav-dir::before {
+  content: "←";
+  margin-right: 0.3rem;
+}
+
+.post-nav-item.align-right .post-nav-dir::after {
+  content: "→";
+  margin-left: 0.3rem;
+}
+
+.post-nav-item:hover .post-nav-dir {
+  color: var(--fg-muted);
 }
 
 .post-nav-item strong {
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.5;
+  color: var(--fg);
 }
 
 .post-nav-item.align-right {
   text-align: right;
   align-items: flex-end;
+}
+
+html[data-motion="off"] .post-nav-item:hover,
+html[data-motion="off"] .post-nav-slot:hover .post-nav-aura,
+html[data-motion="off"] .post-nav-item:hover .post-nav-bg {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-nav-item,
+  .post-nav-aura,
+  .post-nav-bg,
+  .post-nav-veil {
+    transition: none;
+  }
+
+  .post-nav-item:hover,
+  .post-nav-slot:hover .post-nav-aura,
+  .post-nav-item:hover .post-nav-bg {
+    transform: none;
+  }
 }
 
 .comments {
