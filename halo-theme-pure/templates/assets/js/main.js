@@ -949,8 +949,8 @@
         dark: ["#a77f78", "#b28f85", "#7d8a70", "#8e9978", "#a2875b", "#8d7c68"]
       },
       snow: {
-        light: ["#a8b8c8", "#c3cedb"],
-        dark: ["#dbe6f2", "#c9d8e8"]
+        light: ["#7fc4e8", "#a3d9f2"],
+        dark: ["#bfe9ff", "#9ed9f5"]
       }
     };
 
@@ -995,34 +995,66 @@
         bgCanvas.style.width = bgW + "px";
         bgCanvas.style.height = bgH + "px";
         bgCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+        if ("imageSmoothingQuality" in bgCtx) {
+          bgCtx.imageSmoothingQuality = "high";
+        }
 
         var count = bgCounts[bgDensity] || bgCounts.medium;
         var area = (bgW * bgH) / (1440 * 900);
         count = Math.round(count * Math.max(0.7, Math.min(1.5, area)));
+        var isSnow = bgEffect === "snow";
 
         bgParticles = [];
         for (var i = 0; i < count; i++) {
-          var depth = bgRand(0.45, 1);
+          // 雪花用 z 表示远近：偏向远处，近处只留少量大雪花
+          var z = isSnow ? Math.pow(Math.random(), 1.6) : bgRand(0.45, 1);
+          var size;
+          var alpha;
+          var vy;
+          var sway;
+          var spin;
+
+          if (isSnow) {
+            size = 2.2 + z * 9.5;
+            alpha = 0.16 + z * 0.5;
+            vy = bgRand(6, 17) * (0.35 + z * 0.9);
+            sway = bgRand(4, 13) * (0.35 + z * 0.8);
+            spin = bgRand(-0.18, 0.18) * (1.1 - z * 0.5);
+          } else {
+            size = bgRand(3.2, 8.5);
+            alpha = bgRand(0.32, 0.72);
+            vy = bgRand(6, 17) * z;
+            sway = bgRand(4, 13);
+            spin = bgRand(-0.18, 0.18);
+          }
+
           bgParticles.push({
             x: Math.random() * bgW,
             y: Math.random() * bgH,
-            size: bgRand(3.2, 8.5) * (bgEffect === "snow" ? 0.75 : 1),
+            z: z,
+            size: size,
             colorIndex: Math.floor(Math.random() * 6),
             rot: Math.random() * Math.PI * 2,
-            spin: bgRand(-0.18, 0.18),
-            vy: bgRand(6, 17) * depth,
-            sway: bgRand(4, 13),
+            spin: spin,
+            vy: vy,
+            sway: sway,
             phase: Math.random() * Math.PI * 2,
             swaySpeed: bgRand(0.25, 0.8),
-            alpha: bgRand(0.32, 0.72),
-            shape:
-              bgEffect === "snow"
-                ? "snow"
-                : Math.random() < 0.25
-                  ? "flower"
-                  : Math.random() < 0.55
-                    ? "leaf"
-                    : "petal"
+            alpha: alpha,
+            shape: isSnow
+              ? "snow"
+              : Math.random() < 0.25
+                ? "flower"
+                : Math.random() < 0.55
+                  ? "leaf"
+                  : "petal"
+          });
+        }
+
+        // 近处雪花后画，压在远处雪花上面
+        if (isSnow) {
+          bgParticles.sort(function (a, b) {
+            return a.z - b.z;
           });
         }
 
@@ -1031,17 +1063,110 @@
         }
       };
 
+      /* 六角枝晶雪花：六条主臂 + 三对侧枝 + 六边形中心。
+         预渲染成精灵按颜色缓存，运行时只做 drawImage。 */
+      var bgSnowSprites = {};
+
+      var bgSnowPolygon = function (ctx, radius, sides, rotation) {
+        ctx.beginPath();
+        for (var i = 0; i < sides; i++) {
+          var angle = rotation + (i * Math.PI * 2) / sides;
+          var x = Math.cos(angle) * radius;
+          var y = Math.sin(angle) * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      };
+
+      var bgSnowArm = function (ctx, length) {
+        // 主臂
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -length);
+        ctx.stroke();
+
+        // 三对侧枝
+        var nodes = [
+          { at: 0.4, len: 0.34, width: 9 },
+          { at: 0.62, len: 0.24, width: 8 },
+          { at: 0.82, len: 0.14, width: 7 }
+        ];
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          var y = -length * node.at;
+          var branchLength = length * node.len;
+
+          for (var side = -1; side <= 1; side += 2) {
+            var angle = side * (Math.PI / 3);
+            var bx = Math.sin(angle) * branchLength;
+            var by = y - Math.cos(angle) * branchLength;
+
+            ctx.lineWidth = node.width;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+          }
+        }
+      };
+
+      var bgSnowSprite = function (color) {
+        if (bgSnowSprites[color]) return bgSnowSprites[color];
+
+        var spriteSize = 256;
+        var canvas = doc.createElement("canvas");
+        canvas.width = spriteSize;
+        canvas.height = spriteSize;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return null;
+
+        ctx.translate(spriteSize / 2, spriteSize / 2);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        var armLength = spriteSize * 0.44;
+        for (var arm = 0; arm < 6; arm++) {
+          ctx.save();
+          ctx.rotate((arm * Math.PI) / 3);
+          bgSnowArm(ctx, armLength);
+          ctx.restore();
+        }
+
+        // 中心六边形环 + 小点
+        bgSnowPolygon(ctx, 26, 6, -Math.PI / 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = "destination-out";
+        bgSnowPolygon(ctx, 13, 6, -Math.PI / 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+        bgSnowPolygon(ctx, 4.5, 6, -Math.PI / 2);
+        ctx.fill();
+
+        bgSnowSprites[color] = canvas;
+        return canvas;
+      };
+
       var bgDrawParticle = function (p) {
+        var color = bgColors[p.colorIndex % bgColors.length];
         bgCtx.save();
         bgCtx.translate(p.x, p.y);
         bgCtx.rotate(p.rot);
         bgCtx.globalAlpha = p.alpha;
-        bgCtx.fillStyle = bgColors[p.colorIndex % bgColors.length];
+        bgCtx.fillStyle = color;
 
         if (p.shape === "snow") {
-          bgCtx.beginPath();
-          bgCtx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
-          bgCtx.fill();
+          var sprite = bgSnowSprite(color);
+          if (sprite) {
+            bgCtx.drawImage(sprite, -p.size, -p.size, p.size * 2, p.size * 2);
+          } else {
+            bgCtx.beginPath();
+            bgCtx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+            bgCtx.fill();
+          }
         } else if (p.shape === "leaf") {
           bgCtx.beginPath();
           bgCtx.moveTo(0, -p.size);
